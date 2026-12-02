@@ -34,8 +34,9 @@ A clear validation message is shown (or the amount is handled consistently), bal
 ## Impact
 One input with three decimal places leaves the session unable to view accounts or transactions, make transfers, pay bills, request loans, or open accounts, and logging out does not recover it. Only a restart of the application does.
 
-## Possible cause (unconfirmed)
-This is the same failure as PBQ-5, triggered from a different feature, so the cause may be shared code that handles amounts or stores transactions. It is filed separately because it is a separate entry point.
+## Likely cause
+
+The same as PBQ-5: the amount is applied without rounding, so an account balance ends up with more than two decimals, and reading the accounts back fails with `java.lang.ArithmeticException: Rounding necessary` (see PBQ-5 and `reports/root-cause-case-study.md`). The stack trace was captured for the Transfer Funds case only; Bill Pay shows the same symptoms, but its own log lines were not read. It is filed separately because it is a separate entry point.
 
 ## Evidence
 Accounts Overview before the payment:

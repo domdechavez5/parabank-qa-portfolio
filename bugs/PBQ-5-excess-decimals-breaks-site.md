@@ -33,8 +33,9 @@ A clear validation message is shown (or the amount is handled consistently), bal
 ## Impact
 One input with three decimal places leaves the session unable to view accounts or transactions, make transfers, pay bills, or request loans, and logging out does not recover it. Only a restart of the application does.
 
-## Possible cause (unconfirmed)
-The transaction may be stored in a form that later pages cannot read. Update Contact Info probably still works because it doesn't read account or transaction data.
+## Likely cause
+
+From the application log (see `reports/root-cause-case-study.md`): the amount is applied without rounding (the log shows 10.001 debited from account 13122 and credited to account 12900, and both transactions created), so an account balance ends up with more than two decimals. When the accounts are read back, the code that builds an account object fails with `java.lang.ArithmeticException: Rounding necessary`, and every page that loads the customer's accounts shows the generic error. Update Contact Info probably still works because it does not load the account list. This is an inference from the log and the stack trace; the source code was not read.
 
 ## Evidence
 Accounts Overview before the transfer:
