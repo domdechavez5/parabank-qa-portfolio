@@ -11,10 +11,20 @@ Last updated: December 2, 2026
 | Maven | 3.10.0 |
 | Application | ParaBank (parasoft/parabank on GitHub, master branch), run locally |
 | URL | http://localhost:8080/parabank |
-| Browser | Firefox. Version 161.0 for the Log Out cases; earlier runs used an earlier version that was not recorded |
+| Browser | Mozilla Firefox (64-bit): 153.0.1 when testing started, 158.0.1 from October 23, 161.0 from November 30 (see the version table below) |
 | Admin settings | Defaults (Init. Balance 515.50, Min. Balance 100.00, Loan Provider: Web Service, Loan Processor: Available Funds, Threshold 20%). Never changed |
 | Start command | `mvn -DskipTests clean package cargo:run` |
 | Date set up | October 20, 2026 |
+
+**Firefox versions used** (from About Firefox, update history)
+
+| Version | Installed | Used for (inferred from the order of work) |
+|---|---|---|
+| 153.0.1 | before testing started | October 20-22: setup, exploring, the feature inventory and the first test plan |
+| 158.0.1 (20261019185856) | October 23, 2026 | October 23 to November 30: most test cases (all features except those below) and their defect reproductions up to PBQ-22 |
+| 161.0 (20261118180411) | November 30, 2026 | From November 30: Log Out, Accounts Overview, Contact Us and Home links cases, and the root cause investigation |
+
+The Back-button finding (PBQ-23) was observed on 161.0 only. No other defect is known to depend on the browser.
 
 ## 2. Starting, stopping, and resetting
 
@@ -67,7 +77,7 @@ Source: Accounts Overview page, customer id 12212 (from the console log). The 11
 
 Notes:
 - Two seeded accounts have negative balances (12345 and 12678), and their available amount shows $0.00.
-- The Balance column header carries an asterisk. Footnote on the page: *Balance includes deposits that may be subject to holds.
+- The Balance column header carries an asterisk. Footnote on the page: "*Balance includes deposits that may be subject to holds."
 
 **Seeded transaction history that was used in cases**
 

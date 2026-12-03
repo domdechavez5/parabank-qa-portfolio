@@ -21,7 +21,7 @@ Note: ParaBank is a demonstration application and will not be modified. This rep
 
 - **Tested:** Register, Login, Open New Account, Accounts Overview, Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Contact Us, Log Out, Forgot login info?, and the service links on the Home page.
 - **Not tested:** Admin Page settings (default values only, by design), the SOAP and REST services (planned for the API testing phase), the Bookstore services, performance, and security testing beyond what was observed.
-- **Environment:** ParaBank (parasoft/parabank, master branch) run locally on Windows 11 with Java 21, default settings, Firefox. Each test started from a restart to the same baseline data. All data used is made up.
+- **Environment:** ParaBank (parasoft/parabank, master branch) run locally on Windows 11 with Java 21, default settings, Mozilla Firefox (153.0.1 at the start, 158.0.1 from October 23, 161.0 from November 30). Each test started from a restart to the same baseline data. All data used is made up.
 - **Testing period:** late October to early December 2026.
 - **Details:** `docs/test-plan.md`, `docs/environment-notes.md`, `docs/feature-inventory.md`.
 

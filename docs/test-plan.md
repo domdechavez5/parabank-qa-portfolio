@@ -64,7 +64,7 @@ Priority reflects the potential impact if the feature fails (especially anything
 ## 5. Test environment and data
 
 - Application: ParaBank run locally on Windows 11 (Java 21, Maven), at http://localhost:8080/parabank, default Admin settings.
-- Browser: Firefox (version 161.0 for the Log Out cases; earlier runs used an earlier version).
+- Browser: Mozilla Firefox (64-bit): 153.0.1 when testing started (October 20), 158.0.1 from October 23 and 161.0 from November 30 (update history in environment-notes.md).
 - A restart resets the application to a known baseline: built-in user `john` with seeded accounts, and all other data is removed. The seeded entries are dated relative to the day ParaBank starts, so dates are recorded at execution time. Account numbers and transaction IDs repeat from run to run.
 - Read-only checks use `john`, whose seeded data is the same after every restart. Tests that change data use a freshly registered user, so each test starts from a known state and doesn't depend on changes made by earlier tests. Using `john` for a data-changing test is possible if ParaBank is restarted afterward to reset his data.
 - All data is made up. No real personal or financial information is used. The demo customer's details are ParaBank's built-in sample data.

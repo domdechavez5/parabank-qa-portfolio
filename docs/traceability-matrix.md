@@ -9,7 +9,7 @@ ParaBank has no requirements document, so traceability runs from the features in
 - Test cases: 105, all executed: 67 passed, 38 failed, 0 not run.
 - Defect reports: 23 (PBQ-3 to PBQ-25): 8 Critical, 4 Major, 11 Minor.
 - Every failed test case is linked to a defect.
-- Browser: Firefox (version 161.0 for the Log Out cases; other versions were used earlier).
+- Browser: Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0.
 
 ## 2. Features, test cases and defects
 
