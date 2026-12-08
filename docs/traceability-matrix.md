@@ -1,17 +1,20 @@
 # ParaBank Traceability Matrix
 
-Last updated: December 2, 2026
+Last updated: December 8, 2026
 
-ParaBank has no requirements document, so traceability runs from the features in the feature inventory to the test cases to the defects, and from the risks in the test plan to the defects. The test cases are in `test-cases/parabank-test-cases.csv` and the defect reports are in the `bugs` folder.
+ParaBank has no requirements document, so traceability runs from the features in the feature inventory (browser) and the REST API areas to the test cases to the defects, and from the risks in the test plan to the defects. The browser test cases are in `test-cases/parabank-test-cases.csv`, the API test cases in `test-cases/parabank-api-test-cases.csv`, and the defect reports in the `bugs` folder.
 
 ## 1. Summary
 
-- Test cases: 105, all executed: 67 passed, 38 failed, 0 not run.
-- Defect reports: 23 (PBQ-3 to PBQ-25): 8 Critical, 4 Major, 11 Minor.
+- Browser test cases: 105, all executed: 67 passed, 38 failed.
+- API test cases: 31, all executed: 10 passed, 21 failed.
+- Total: 136 test cases: 77 passed, 59 failed, 0 not run.
+- An automated Postman collection of 15 read-only checks (`api-tests/postman`): 12 pass and 3 fail on purpose, because the failing checks describe defects PBQ-26 and PBQ-27.
+- Defect reports: 31 (PBQ-3 to PBQ-33): 14 Critical, 4 Major, 13 Minor.
 - Every failed test case is linked to a defect.
-- Browser: Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0.
+- Browser testing used Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0. API testing used Postman and curl.
 
-## 2. Features, test cases and defects
+## 2. Browser features, test cases and defects
 
 | Feature | Name | Test cases | Cases | Passed | Failed | Defects |
 |---|---|---|---|---|---|---|
@@ -28,13 +31,30 @@ ParaBank has no requirements document, so traceability runs from the features in
 | F-11 | Log Out | TC-F11-01 to 06 | 6 | 5 | 1 | PBQ-23 |
 | F-12 | Forgot login info? | TC-F12-01 to 08 | 8 | 3 | 5 | PBQ-22 |
 | P-01 | Home (service links) | TC-P01-01 | 1 | 1 | 0 | none |
-| | **Total** | | **105** | **67** | **38** | **23 defects** |
+| | **Browser total** | | **105** | **67** | **38** | **23 defects** |
 
 F-12 was added after exploratory testing, because the feature was missing from the original feature inventory.
 
-## 3. Defects and the test cases that found them
+## 3. REST API areas, test cases and defects
 
-| Defect | Summary | Severity | Priority | Feature | Failed test cases |
+| Area | Test cases | Cases | Passed | Failed | Defects |
+|---|---|---|---|---|---|
+| Customers | TC-API-01, 02, 09, 28 | 4 | 2 | 2 | PBQ-27, PBQ-31 |
+| Accounts | TC-API-03, 04, 08, 26, 27 | 5 | 2 | 3 | PBQ-27, PBQ-31, PBQ-33 |
+| Transactions | TC-API-05 | 1 | 1 | 0 | none |
+| Login | TC-API-06, 07 | 2 | 1 | 1 | PBQ-27 |
+| Security | TC-API-10, 13, 29, 30 | 4 | 0 | 4 | PBQ-26, PBQ-28, PBQ-29, PBQ-30 |
+| Format (JSON) | TC-API-11 | 1 | 1 | 0 | none |
+| Transfers | TC-API-12, 14, 15, 16, 17, 31 | 6 | 1 | 5 | PBQ-31, PBQ-32, PBQ-33 |
+| Deposits | TC-API-18, 22 | 2 | 1 | 1 | PBQ-31 |
+| Withdrawals | TC-API-19, 20, 21 | 3 | 0 | 3 | PBQ-31 |
+| Bill pay | TC-API-23, 24 | 2 | 1 | 1 | PBQ-31 |
+| Loans | TC-API-25 | 1 | 0 | 1 | PBQ-31 |
+| | **API total** | **31** | **10** | **21** | **8 defects** |
+
+## 4. Defects and the test cases that found them
+
+| Defect | Summary | Severity | Priority | Feature or area | Failed test cases |
 |---|---|---|---|---|---|
 | PBQ-3 | Transfer Funds accepts a negative amount and moves money in the reverse direction | Critical | High | F-05 | TC-F05-06 |
 | PBQ-4 | Transfer Funds accepts an amount greater than the available balance | Major | Medium | F-05 | TC-F05-04 |
@@ -59,25 +79,38 @@ F-12 was added after exploratory testing, because the feature was missing from t
 | PBQ-23 | After logging out, the Back button shows the Accounts Overview page with accounts and balances | Minor | Medium | F-11 | TC-F11-02 |
 | PBQ-24 | Contact Us accepts an invalid email address and phone number | Minor | Low | F-10 | TC-F10-04, TC-F10-05 |
 | PBQ-25 | A seeded transaction described as "Funds Transfer Received" shows type Debit and amount $0.00 | Minor | Low | F-04 | TC-F04-06 |
+| PBQ-26 | The REST API returns customer details including the SSN, accounts, balances and transactions without authentication | Critical | High | REST API | TC-API-10 |
+| PBQ-27 | The REST API answers a missing account or customer and a failed login with 400 instead of 404 or 401 | Minor | Low | REST API | TC-API-07, TC-API-08, TC-API-09 |
+| PBQ-28 | The REST API accepts requests that move money, pay bills, take loans and open accounts without authentication | Critical | High | REST API | TC-API-13 |
+| PBQ-29 | The REST API lets anyone change a customer's password without logging in | Critical | High | REST API | TC-API-29 |
+| PBQ-30 | The REST API lets anyone clear the database with one request and no login | Critical | High | REST API | TC-API-30 |
+| PBQ-31 | The REST API performs no checks on amounts, balances or field formats | Critical | High | REST API | TC-API-14, 15, 16, 19, 20, 21, 22, 24, 25, 26, 28 |
+| PBQ-32 | The REST API accepts an amount with more than two decimals, then reading accounts fails with a 500 error | Critical | High | REST API | TC-API-31 |
+| PBQ-33 | The REST API returns misleading responses: 404 with an empty body for a bad amount, and the wrong balance after creating an account | Minor | Low | REST API | TC-API-17, TC-API-27 |
 
-## 4. Risks from the test plan
+## 5. Risks from the test plan
 
 | Risk | What it was | Defects that confirmed it |
 |---|---|---|
-| R-01 | Transfers and bill payments accept negative amounts and amounts above the balance | PBQ-3, PBQ-4, PBQ-8, PBQ-9 |
-| R-02 | Balances or the total become inconsistent | PBQ-8, PBQ-12, PBQ-14 (money created or accounts overdrawn), PBQ-18 (balance without history) |
+| R-01 | Transfers and bill payments accept negative amounts and amounts above the balance | PBQ-3, PBQ-4, PBQ-8, PBQ-9; also through the API: PBQ-31 |
+| R-02 | Balances or the total become inconsistent | PBQ-8, PBQ-12, PBQ-14 (money created or accounts overdrawn), PBQ-18 (balance without history); also through the API: PBQ-31, PBQ-33 |
 | R-03 | Loan approval rules are unclear and inconsistent | PBQ-13, PBQ-14, PBQ-15, PBQ-16, PBQ-17, PBQ-18 |
-| R-04 | Invalid amounts cause generic internal errors and break the site | PBQ-5, PBQ-11, PBQ-15 (site breaks), PBQ-6, PBQ-16 (generic errors) |
+| R-04 | Invalid amounts cause generic internal errors and break the site | PBQ-5, PBQ-11, PBQ-15, PBQ-32 (site breaks), PBQ-6, PBQ-16 (generic errors) |
 | R-05 | Find Transactions returns results that don't match the selected account | PBQ-19, PBQ-20 |
-| R-06 | Personal data fields accept any text | PBQ-21, PBQ-24 |
+| R-06 | Personal data fields accept any text | PBQ-21, PBQ-24; also through the API: PBQ-31 |
 | R-07 | Session handling | PBQ-22, PBQ-23 (lockout after repeated failed logins was not tested) |
 | R-08 | Results are not repeatable without a reset | Managed by restarting to the baseline (see environment-notes.md) |
+| R-09 | Found during testing: account recovery exposes credentials and logs a user in | PBQ-22 |
+| R-10 | Found during testing: one customer can read another customer's data | PBQ-20 |
+| R-11 | Found during API testing: the REST API needs no authentication, so anyone can read customer data, move money, change passwords and clear the database | PBQ-26, PBQ-28, PBQ-29, PBQ-30 |
+| R-12 | Found during API testing: the REST API does not validate input | PBQ-31, PBQ-32, PBQ-33 |
 
-Two risks were not in the test plan and were found during testing: account recovery exposing passwords and logging users in (PBQ-22), and one customer reading another customer's transactions (PBQ-20). They will be added to the test plan.
+R-09 to R-12 were not in the first version of the test plan. They were found during exploratory and API testing and will be added to the plan.
 
-## 5. Not covered by test cases
+## 6. Not covered by test cases
 
 - Admin Page settings: tested only at default values, by design (see the test plan).
-- Services (SOAP and REST): planned for the API testing phase. The Bookstore services are out of scope.
+- The SOAP services: not tested directly. The Bookstore services are out of scope.
+- REST calls not tested: `initializeDB`, `setParameter`, the JMS start and stop calls, the position calls (buy, sell), and customers other than 12212.
 - About Us, Site Map, Products and Locations: static or external pages.
 - Not tested: a lockout after repeated failed logins, browsers other than Firefox, whether Contact Us messages are stored or sent, performance, and the Loan Provider, Loan Processor, and Threshold settings on the Admin Page.
