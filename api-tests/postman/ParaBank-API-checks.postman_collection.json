@@ -1,0 +1,307 @@
+{
+  "info": {
+    "_postman_id": "d8a8a203-a347-4309-93e5-01223bb9bdc5",
+    "name": "ParaBank API checks (read-only)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57455413",
+    "_collection_link": "https://go.postman.co/collection/57455413-d8a8a203-a347-4309-93e5-01223bb9bdc5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get customer details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Customer is John Smith\", function () {",
+              "  pm.expect(pm.response.text()).to.include(\"John\");",
+              "  pm.expect(pm.response.text()).to.include(\"Smith\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/customers/12212",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "12212"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get customer accounts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"John has 11 accounts\", function () {",
+              "  var count = pm.response.text().split(\"12212\").length - 1;",
+              "  pm.expect(count).to.equal(11);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/customers/12212/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "12212",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get account 13122",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Balance is 1100.00 on the baseline data\", function () {",
+              "  pm.expect(pm.response.text()).to.include(\"1100.00\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/accounts/13122",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "13122"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get transactions of 13122",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Lists the three seeded transactions\", function () {",
+              "  var body = pm.response.text();",
+              "  pm.expect(body).to.include(\"13366\");",
+              "  pm.expect(body).to.include(\"13588\");",
+              "  pm.expect(body).to.include(\"13810\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/accounts/13122/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "13122",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get transaction 13366",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"It is a credit of 100.00\", function () {",
+              "  var body = pm.response.text();",
+              "  pm.expect(body).to.include(\"Credit\");",
+              "  pm.expect(body).to.include(\"100.00\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/transactions/13366",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transactions",
+            "13366"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login john demo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Returns John\", function () { pm.expect(pm.response.text()).to.include(\"John\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/login/john/demo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login",
+            "john",
+            "demo"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login wrong password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[PBQ-27] A wrong password returns 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/login/john/wrong",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login",
+            "john",
+            "wrong"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get missing account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[PBQ-27] A missing account returns 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/accounts/99999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "99999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Customer data without credentials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[PBQ-26] Customer data is not returned without credentials\", function () {",
+              "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/customers/12212",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "12212"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    }
+  ]
+}
