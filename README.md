@@ -61,7 +61,7 @@ A good place to start is the test summary report, then one defect report from th
 
 ## How I used AI
 
-I used Claude (an AI assistant) to draft documents and test cases, explain testing terms, review my work, and plan the project. I own everything in this repository and can explain each test and each defect. The AI was wrong several times, and the way I checked it matters more than the drafts:
+I used Claude (an AI assistant) to draft documents and test cases, to write the commands and scripts I used (PowerShell commands, curl requests, and the JavaScript checks in the Postman collection), to explain testing terms, to review my work, and to plan the project. I own everything in this repository: I ran every command, read its output, and can explain each test, each defect and each script. The AI was wrong several times, and the way I checked it matters more than the drafts:
 
 - **I corrected its wording about regression.** The AI's draft test plan said defects would be retested "after a fix". ParaBank is third-party software and will never be fixed, so I rewrote that part of the plan.
 - **I overruled its priority on a risk.** The AI recommended a medium priority for invalid amounts breaking the site. I saw that the error persisted across pages and broke the whole session, so I raised it to high. Later tests confirmed it (PBQ-5, PBQ-11, PBQ-15, PBQ-32).
