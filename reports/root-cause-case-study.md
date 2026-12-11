@@ -47,7 +47,7 @@ The generic page the user sees is produced by the application's ErrorController,
 | 10.001 | "Successfully transferred $10.001" | 1089.9990 | 10.0010 | 10.0010 (debit and credit) |
 | 10.00001 | "Successfully transferred $10.00001" | 1090.0000 | 10.0000 | 10.0000 (debit and credit) |
 
-Screenshots: `SQL_A_balances`, `SQL_A_transactions`, `SQL_C_balances`, `SQL_C_transactions` in `reports/evidence`. The balance after the second transfer was rounded, not cut: 1100.0000 minus 10.00001 is 1089.99999, and the stored value is 1090.0000.
+Screenshots: `SQL_3deci_balances`, `SQL_3deci_transactions` (the 10.001 transfer) and `SQL_5deci_balances`, `SQL_5deci_transactions` (the 10.00001 transfer) in `reports/evidence`. The balance after the second transfer was rounded, not cut: 1100.0000 minus 10.00001 is 1089.99999, and the stored value is 1090.0000.
 
 **E. What the REST API returns after each transfer.**
 
