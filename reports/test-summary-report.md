@@ -1,7 +1,7 @@
 # ParaBank Test Summary Report
 
-Date: December 8, 2026
-Phases: manual testing in the browser (functional, integration and exploratory) and testing of the REST API (Postman and curl)
+Date: December 14, 2026
+Phases: manual testing in the browser (functional, integration and exploratory), testing of the REST API (Postman and curl), and checks of the application's database (SQL)
 
 ## 1. Recommendation
 
@@ -9,12 +9,13 @@ Phases: manual testing in the browser (functional, integration and exploratory) 
 
 Reasons:
 - **The REST API needs no login at all.** Anyone who can reach it can read any customer's personal data including the SSN, accounts, balances and transactions (PBQ-26), move money, pay bills, take loans and open accounts (PBQ-28), change a customer's password and take over the account (PBQ-29), and clear the database with one request (PBQ-30).
+- **Credentials are stored as readable text, and the database is open to the default login.** Passwords and SSNs are stored as plain text (PBQ-35), and the database server listens on all network addresses and accepts the default administrator login with an empty password (PBQ-34).
 - **Money can be created.** A negative amount in Bill Pay (PBQ-8), a negative down payment in Request Loan (PBQ-14), and negative amounts through the API (PBQ-31) add money to an account. A negative transfer moves money in the opposite direction (PBQ-3).
 - **Accounts can be taken over in the browser too.** "Forgot login info?" shows the customer's password in plain text and logs the user in, and appears to need only a matching SSN (PBQ-22).
 - **Customers can read each other's data.** Any logged-in customer can open another customer's transactions by entering a transaction ID (PBQ-20).
-- **One input can break the site.** An amount with more than two decimals, entered in Transfer Funds, Bill Pay, Request Loan or the API, makes most pages show an internal error until the application is restarted (PBQ-5, PBQ-11, PBQ-15, PBQ-32).
+- **One input can break the site.** An amount with a non-zero digit in the third or fourth decimal place, entered in Transfer Funds, Bill Pay, Request Loan or the API, makes most pages show an internal error until the application is restarted (PBQ-5, PBQ-11, PBQ-15, PBQ-32). The cause was confirmed by reading the stored values in the database.
 
-14 Critical defects are open. Re-evaluate after all Critical and Major defects are fixed and retested. The first fix should be authentication on every REST endpoint, because it removes the largest part of the exposure.
+15 Critical defects are open. Re-evaluate after all Critical and Major defects are fixed and retested. The first fixes should be authentication on every REST endpoint and closing the database to everything except the application, because they remove the largest part of the exposure.
 
 Note: ParaBank is a demonstration application and will not be modified. This report states the recommendation that would apply if it were a production banking application.
 
@@ -22,15 +23,17 @@ Note: ParaBank is a demonstration application and will not be modified. This rep
 
 - **Tested in the browser:** Register, Login, Open New Account, Accounts Overview, Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Contact Us, Log Out, Forgot login info?, and the service links on the Home page.
 - **Tested through the REST API:** reading customers, accounts and transactions, login, and the calls that change data (transfer, deposit, withdraw, bill pay, loan, create account, update customer, and the administrative call that clears the database).
+- **Tested in the database:** the structure and content of the tables, data integrity, the reconciliation of balances with transactions after normal operations, how credentials are stored, and who can connect.
 - **Not tested:** Admin Page settings (default values only, by design), the SOAP services, performance, and security testing beyond what was observed.
-- **Environment:** ParaBank (parasoft/parabank, master branch) run locally on Windows 11 with Java 21, default settings. Browser: Mozilla Firefox (153.0.1 at the start, 158.0.1 from October 23, 161.0 from November 30). API: Postman and curl. Each test started from a restart to the same baseline data. All data used is made up.
-- **Testing period:** October 20 to December 8, 2026.
-- **Details:** `docs/test-plan.md`, `docs/environment-notes.md`, `docs/feature-inventory.md`, `docs/traceability-matrix.md`.
+- **Environment:** ParaBank (parasoft/parabank, master branch) run locally on Windows 11 with Java 21, default settings. Browser: Mozilla Firefox (153.0.1 at the start, 158.0.1 from October 23, 161.0 from November 30; 162.0 was installed on December 10, after the browser testing). API: Postman and curl. Database: HyperSQL 2.7.4, queried with its own Database Manager, read-only. Each test started from a restart to the same baseline data. All data used is made up.
+- **Testing period:** October 20 to December 14, 2026.
+- **Details:** `docs/test-plan.md`, `docs/environment-notes.md`, `docs/feature-inventory.md`, `docs/traceability-matrix.md`, `reports/sql-data-validation.md`.
 
 ## 3. Results
 
 - **Test cases:** 136 executed: 77 passed, 59 failed, 0 not run (105 in the browser: 67 passed, 38 failed; 31 for the API: 10 passed, 21 failed).
-- **Defects:** 31 reported (PBQ-3 to PBQ-33): 14 Critical, 4 Major, 13 Minor. Every failed test case is linked to a defect.
+- **Database checks:** 9 executed: 5 passed, 4 failed.
+- **Defects:** 33 reported (PBQ-3 to PBQ-35): 15 Critical, 5 Major, 13 Minor. Every failed test case and database check is linked to a defect.
 - **Automation:** a Postman collection of 15 read-only checks (`api-tests/postman`). 12 pass and 3 fail on purpose, because the failing checks describe defects PBQ-26 and PBQ-27 and will turn green when those are fixed.
 
 **Browser**
@@ -69,11 +72,26 @@ Note: ParaBank is a demonstration application and will not be modified. This rep
 | Loans | 1 | 0 | 1 |
 | **API total** | **31** | **10** | **21** |
 
+**Database**
+
+| Check | Result | Defect |
+|---|---|---|
+| The customer's balances add up to the Accounts Overview total | Pass | |
+| The seeded accounts match the environment notes | Pass | |
+| No transaction points at a missing account | Pass | |
+| No account points at a missing customer | Pass | |
+| After normal operations, every balance change equals its new credits minus debits | Fail: the loan account has a balance of 500.00 and no transaction (12 of 13 accounts reconcile) | PBQ-18 |
+| Deposits and withdrawals through the API leave a transaction | Pass | |
+| Passwords and SSNs are not stored as readable text | Fail | PBQ-35 |
+| The database is not reachable with the default login on all addresses | Fail (tested from the same computer; reach from other computers not tested) | PBQ-34 |
+| Stored amounts have at most two decimals | Fail: 10.001 was stored as 10.0010 and the account then failed to load | PBQ-5, PBQ-11, PBQ-15, PBQ-32 |
+| **Total: 9 checks** | **5 passed, 4 failed** | |
+
 ## 4. Defects
 
 Each defect has a Jira ticket, a report in the `bugs` folder with evidence, and a row in `docs/traceability-matrix.md`.
 
-**Critical (14)**
+**Critical (15)**
 
 | Defect | Summary |
 |---|---|
@@ -91,8 +109,9 @@ Each defect has a Jira ticket, a report in the `bugs` folder with evidence, and 
 | PBQ-30 | The REST API lets anyone clear the database with one request and no login |
 | PBQ-31 | The REST API performs no checks on amounts, balances or field formats |
 | PBQ-32 | More than two decimals through the REST API is accepted, then reading accounts fails with a 500 error |
+| PBQ-35 | Customer passwords and SSNs are stored as plain readable text in the database |
 
-**Major (4)**
+**Major (5)**
 
 | Defect | Summary |
 |---|---|
@@ -100,10 +119,11 @@ Each defect has a Jira ticket, a report in the `bugs` folder with evidence, and 
 | PBQ-9 | Bill Pay accepts a payment greater than the available balance |
 | PBQ-12 | Open New Account accepts a funding account below the $100.00 minimum and overdraws it |
 | PBQ-13 | Request Loan checks the down payment against the total of all accounts instead of the From account |
+| PBQ-34 | The database server listens on all network addresses and accepts the default administrator login with an empty password (Critical if the port is reachable from other computers, which was not tested) |
 
-**Minor (13):** PBQ-6, PBQ-7, PBQ-10, PBQ-16, PBQ-17, PBQ-18, PBQ-19, PBQ-21, PBQ-23, PBQ-24, PBQ-25, PBQ-27, PBQ-33. These cover generic error messages for invalid input, zero-amount and same-account entries that are accepted and recorded, a loan account with no history, missing format checks for SSN, phone, zip and email, the Back button showing account data after logout, the Transaction ID search ignoring the selected account, one inconsistent startup entry, the REST API using 400 where 404 or 401 would be expected, and two misleading REST responses. See the traceability matrix for each one.
+**Minor (13):** PBQ-6, PBQ-7, PBQ-10, PBQ-16, PBQ-17, PBQ-18, PBQ-19, PBQ-21, PBQ-23, PBQ-24, PBQ-25, PBQ-27, PBQ-33. These cover generic error messages for invalid input, zero-amount and same-account entries that are accepted and recorded, a loan account with no history, missing format checks for SSN, phone, zip and email, the Back button showing account data after logout, the Transaction ID search ignoring the selected account, one inconsistent startup entry (confirmed in the stored data), the REST API using 400 where 404 or 401 would be expected, and two misleading REST responses. See the traceability matrix for each one.
 
-Severity follows the test plan (Critical: money handled wrongly, customer data or credentials exposed, or the application unusable). The defects found in the browser and through the API share causes: missing validation of amounts, missing authentication and ownership checks, and one balance-rounding failure (see `reports/root-cause-case-study.md`).
+Severity follows the test plan (Critical: money handled wrongly, customer data or credentials exposed or changeable by someone without the right to it, or the application unusable). The defects found in the browser, through the API and in the database share causes: missing validation of amounts, missing authentication and ownership checks, readable credentials, and one balance-rounding failure (see `reports/root-cause-case-study.md`).
 
 ## 5. What worked well
 
@@ -113,17 +133,18 @@ Severity follows the test plan (Critical: money handled wrongly, customer data o
 - The Accounts Overview total equals the sum of the balances, and account details match the overview.
 - The Activity Period and Type filters work as expected.
 - Each customer sees only their own accounts in the browser, and a wrong SSN in account recovery gives a generic message.
-- The REST API and the browser agree on the data: John's 11 accounts, balances and transactions match, so the interfaces read from the same source.
+- The browser, the REST API and the database agree on the data: John's 11 accounts, balances and transactions match everywhere, and there are no orphaned rows.
+- After normal operations (a transfer, a deposit, a withdrawal, a new account, a loan and a bill payment), every account's balance change equals its recorded credits minus debits, with one exception (the loan account, PBQ-18).
 - The REST API answers in JSON when asked, and a wrong password is refused with a clear message (only the status code is wrong).
 
 ## 6. Exit criteria (from the test plan)
 
 | Criterion | Result |
 |---|---|
-| All high-priority test cases executed | Met: all 136 cases were executed |
+| All high-priority test cases executed | Met: all 136 cases and 9 database checks were executed |
 | At least 90% of planned cases executed | Met: 100% |
-| All defects found are logged and triaged | Met: 31 defects with severity and priority |
-| No Critical defect left unresolved without a recorded explanation | Not met: 14 Critical defects are open. They are explained (ParaBank is a third-party demonstration application and will not be modified) but not resolved |
+| All defects found are logged and triaged | Met: 33 defects with severity and priority |
+| No Critical defect left unresolved without a recorded explanation | Not met: 15 Critical defects are open. They are explained (ParaBank is a third-party demonstration application and will not be modified) but not resolved |
 | Test summary report written | Met: this document |
 
 ## 7. Remaining risks and untested areas
@@ -134,7 +155,7 @@ Severity follows the test plan (Critical: money handled wrongly, customer data o
 - The Loan Provider, Loan Processor and Threshold settings were left at their defaults, so their effect on loan decisions is unknown.
 - REST calls not tested: initializeDB, setParameter, the JMS start and stop calls, the position calls, other customers, and whether guessing customer, account or transaction numbers works.
 - The SOAP services were not tested.
-- Whether the effect of an unauthenticated REST call on a customer's data is limited to that customer was not tested.
+- Database: whether the database port can be reached from another computer, whether the default login can change data, and the tables for positions, stock, companies and news were not examined. The reconciliation was run once, on one set of normal operations. It checks consistency, not business rules, so it would not catch a negative amount that was applied consistently.
 - Performance and security were not tested beyond observations.
 
 ## 8. Observations that are not defects
@@ -150,6 +171,8 @@ Severity follows the test plan (Critical: money handled wrongly, customer data o
 - The REST account response has no available amount, which the browser shows. Responses are XML by default and the dates are in UTC (the browser shows local time).
 - Calling the clear-database request left the customer with one account of a different type and balance than the baseline's.
 - The REST bill-pay request body uses strings for every value except the account number.
+- The database stores four decimals where the application shows two, and the account and transaction numbers advance in steps of 111, so they are never consecutive.
+- After a restart the counters reset, which is why the first new account is always 13566 and the first new transaction 14476.
 
 ## 9. Recommendations
 
@@ -162,3 +185,5 @@ These are suggestions based on the observed behavior, not confirmed causes.
 6. Check that the customer owns a transaction before showing it, in every search mode.
 7. Use standard status codes (401, 404) in the REST API, and make a response match the stored data.
 8. Stop browsers from storing pages that show account data.
+9. Close the database to everything except the application, replace the default administrator login, store passwords only as salted hashes, and encrypt SSNs.
+10. Give every balance a matching transaction (including loans), and run the reconciliation query regularly.
