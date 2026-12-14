@@ -1,18 +1,19 @@
 # ParaBank Traceability Matrix
 
-Last updated: December 8, 2026
+Last updated: December 14, 2026
 
-ParaBank has no requirements document, so traceability runs from the features in the feature inventory (browser) and the REST API areas to the test cases to the defects, and from the risks in the test plan to the defects. The browser test cases are in `test-cases/parabank-test-cases.csv`, the API test cases in `test-cases/parabank-api-test-cases.csv`, and the defect reports in the `bugs` folder.
+ParaBank has no requirements document, so traceability runs from the features in the feature inventory (browser), the REST API areas and the database checks to the test cases to the defects, and from the risks in the test plan to the defects. The browser test cases are in `test-cases/parabank-test-cases.csv`, the API test cases in `test-cases/parabank-api-test-cases.csv`, the database checks in `reports/sql-data-validation.md` (queries in `sql/reconciliation.sql`), and the defect reports in the `bugs` folder.
 
 ## 1. Summary
 
 - Browser test cases: 105, all executed: 67 passed, 38 failed.
 - API test cases: 31, all executed: 10 passed, 21 failed.
-- Total: 136 test cases: 77 passed, 59 failed, 0 not run.
+- Total test cases: 136: 77 passed, 59 failed, 0 not run.
+- Database checks (SQL): 9, all executed: 5 passed, 4 failed. They are listed separately from the test cases.
 - An automated Postman collection of 15 read-only checks (`api-tests/postman`): 12 pass and 3 fail on purpose, because the failing checks describe defects PBQ-26 and PBQ-27.
-- Defect reports: 31 (PBQ-3 to PBQ-33): 14 Critical, 4 Major, 13 Minor.
-- Every failed test case is linked to a defect.
-- Browser testing used Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0. API testing used Postman and curl.
+- Defect reports: 33 (PBQ-3 to PBQ-35): 15 Critical, 5 Major, 13 Minor.
+- Every failed test case and database check is linked to a defect.
+- Browser testing used Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0. Firefox 162.0 was installed on December 10, after the browser testing was finished. API testing used Postman and curl; SQL checks used HyperSQL's Database Manager.
 
 ## 2. Browser features, test cases and defects
 
@@ -52,50 +53,67 @@ F-12 was added after exploratory testing, because the feature was missing from t
 | Loans | TC-API-25 | 1 | 0 | 1 | PBQ-31 |
 | | **API total** | **31** | **10** | **21** | **8 defects** |
 
-## 4. Defects and the test cases that found them
+## 4. Database checks (SQL)
 
-| Defect | Summary | Severity | Priority | Feature or area | Failed test cases |
+| Check | What it checks | Result | Defect |
+|---|---|---|---|
+| DB-01 | The customer's balances add up to the Accounts Overview total | Pass | |
+| DB-02 | The 11 seeded accounts match the environment notes | Pass | |
+| DB-03 | No transaction points at a missing account | Pass | |
+| DB-04 | No account points at a missing customer | Pass | |
+| DB-05 | After normal operations, every account's balance change equals its new credits minus new debits | Fail (the loan account has a balance and no transaction) | PBQ-18 |
+| DB-06 | Deposits and withdrawals through the REST API leave a transaction | Pass | |
+| DB-07 | Passwords and SSNs are not stored as readable text | Fail | PBQ-35 |
+| DB-08 | The database is not reachable with the default login on all addresses | Fail | PBQ-34 |
+| DB-09 | Stored amounts have at most two decimals | Fail | PBQ-5, PBQ-11, PBQ-15, PBQ-32 |
+| | **Total: 9 checks** | **5 passed, 4 failed** | |
+
+## 5. Defects and the test cases that found them
+
+| Defect | Summary | Severity | Priority | Feature or area | Failed test cases or checks |
 |---|---|---|---|---|---|
 | PBQ-3 | Transfer Funds accepts a negative amount and moves money in the reverse direction | Critical | High | F-05 | TC-F05-06 |
 | PBQ-4 | Transfer Funds accepts an amount greater than the available balance | Major | Medium | F-05 | TC-F05-04 |
-| PBQ-5 | More than two decimals in Transfer Funds, then most of the site shows an internal error until restart | Critical | High | F-05 | TC-F05-07 |
+| PBQ-5 | More than two decimals in Transfer Funds, then most of the site shows an internal error until restart | Critical | High | F-05 | TC-F05-07, DB-09 |
 | PBQ-6 | Transfer Funds shows a generic internal error for a non-numeric or empty amount | Minor | Medium | F-05 | TC-F05-08, TC-F05-09 |
 | PBQ-7 | Zero-amount and same-account transfers are accepted and recorded | Minor | Low | F-05 | TC-F05-05, TC-F05-10 |
 | PBQ-8 | Bill Pay accepts a negative amount and adds money to the From account | Critical | High | F-06 | TC-F06-06 |
 | PBQ-9 | Bill Pay accepts a payment greater than the available balance | Major | Medium | F-06 | TC-F06-04 |
 | PBQ-10 | Bill Pay accepts a zero-amount payment and records it | Minor | Low | F-06 | TC-F06-05 |
-| PBQ-11 | More than two decimals in Bill Pay, then most of the site shows an internal error until restart | Critical | High | F-06 | TC-F06-11 |
+| PBQ-11 | More than two decimals in Bill Pay, then most of the site shows an internal error until restart | Critical | High | F-06 | TC-F06-11, DB-09 |
 | PBQ-12 | Open New Account accepts a funding account below the $100.00 minimum and overdraws it | Major | Medium | F-03 | TC-F03-04, TC-F03-05, TC-F03-06 |
 | PBQ-13 | Request Loan checks the down payment against the total of all accounts instead of the From account | Major | High | F-09 | TC-F09-04 |
 | PBQ-14 | Request Loan accepts a negative down payment and adds money to the From account | Critical | High | F-09 | TC-F09-08 |
-| PBQ-15 | More than two decimals in Request Loan, then most of the site shows an internal error until restart | Critical | High | F-09 | TC-F09-13 |
+| PBQ-15 | More than two decimals in Request Loan, then most of the site shows an internal error until restart | Critical | High | F-09 | TC-F09-13, DB-09 |
 | PBQ-16 | Request Loan shows a generic internal error for a zero, non-numeric or empty loan amount | Minor | Medium | F-09 | TC-F09-09, TC-F09-11, TC-F09-12 |
 | PBQ-17 | Request Loan approves a loan whose down payment is larger than the loan amount | Minor | Low | F-09 | TC-F09-10 |
-| PBQ-18 | Request Loan creates a loan account with a balance but no transaction in its Account Activity | Minor | Medium | F-09 | TC-F09-14 |
+| PBQ-18 | Request Loan creates a loan account with a balance but no transaction in its Account Activity | Minor | Medium | F-09 | TC-F09-14, DB-05 |
 | PBQ-19 | Find Transactions by transaction ID ignores the selected account | Minor | Low | F-07 | TC-F07-03 |
 | PBQ-20 | Find Transactions by transaction ID shows transactions that belong to a different customer | Critical | High | F-07 (found through F-01) | TC-F01-10 |
 | PBQ-21 | Register and Update Contact Info accept and store invalid SSN, phone and zip code | Minor | Medium | F-01, F-08 | TC-F01-05, TC-F01-06, TC-F01-07, TC-F08-03, TC-F08-04 |
 | PBQ-22 | Forgot login info? displays the username and password in plain text and logs the user in | Critical | High | F-12 | TC-F12-01, TC-F12-02, TC-F12-06, TC-F12-07, TC-F12-08 |
 | PBQ-23 | After logging out, the Back button shows the Accounts Overview page with accounts and balances | Minor | Medium | F-11 | TC-F11-02 |
 | PBQ-24 | Contact Us accepts an invalid email address and phone number | Minor | Low | F-10 | TC-F10-04, TC-F10-05 |
-| PBQ-25 | A seeded transaction described as "Funds Transfer Received" shows type Debit and amount $0.00 | Minor | Low | F-04 | TC-F04-06 |
+| PBQ-25 | A seeded transaction described as "Funds Transfer Received" shows type Debit and amount $0.00 (confirmed in the database) | Minor | Low | F-04 | TC-F04-06 |
 | PBQ-26 | The REST API returns customer details including the SSN, accounts, balances and transactions without authentication | Critical | High | REST API | TC-API-10 |
 | PBQ-27 | The REST API answers a missing account or customer and a failed login with 400 instead of 404 or 401 | Minor | Low | REST API | TC-API-07, TC-API-08, TC-API-09 |
 | PBQ-28 | The REST API accepts requests that move money, pay bills, take loans and open accounts without authentication | Critical | High | REST API | TC-API-13 |
 | PBQ-29 | The REST API lets anyone change a customer's password without logging in | Critical | High | REST API | TC-API-29 |
 | PBQ-30 | The REST API lets anyone clear the database with one request and no login | Critical | High | REST API | TC-API-30 |
 | PBQ-31 | The REST API performs no checks on amounts, balances or field formats | Critical | High | REST API | TC-API-14, 15, 16, 19, 20, 21, 22, 24, 25, 26, 28 |
-| PBQ-32 | The REST API accepts an amount with more than two decimals, then reading accounts fails with a 500 error | Critical | High | REST API | TC-API-31 |
+| PBQ-32 | The REST API accepts an amount with more than two decimals, then reading accounts fails with a 500 error | Critical | High | REST API | TC-API-31, DB-09 |
 | PBQ-33 | The REST API returns misleading responses: 404 with an empty body for a bad amount, and the wrong balance after creating an account | Minor | Low | REST API | TC-API-17, TC-API-27 |
+| PBQ-34 | The database server listens on all network addresses and accepts the default administrator login with an empty password | Major | High | Database | DB-08 |
+| PBQ-35 | Customer passwords and SSNs are stored as plain readable text in the database | Critical | High | Database | DB-07 |
 
-## 5. Risks from the test plan
+## 6. Risks from the test plan
 
 | Risk | What it was | Defects that confirmed it |
 |---|---|---|
 | R-01 | Transfers and bill payments accept negative amounts and amounts above the balance | PBQ-3, PBQ-4, PBQ-8, PBQ-9; also through the API: PBQ-31 |
-| R-02 | Balances or the total become inconsistent | PBQ-8, PBQ-12, PBQ-14 (money created or accounts overdrawn), PBQ-18 (balance without history); also through the API: PBQ-31, PBQ-33 |
+| R-02 | Balances or the total become inconsistent | PBQ-8, PBQ-12, PBQ-14 (money created or accounts overdrawn), PBQ-18 (balance without history, also found by the reconciliation check); also through the API: PBQ-31, PBQ-33 |
 | R-03 | Loan approval rules are unclear and inconsistent | PBQ-13, PBQ-14, PBQ-15, PBQ-16, PBQ-17, PBQ-18 |
-| R-04 | Invalid amounts cause generic internal errors and break the site | PBQ-5, PBQ-11, PBQ-15, PBQ-32 (site breaks), PBQ-6, PBQ-16 (generic errors) |
+| R-04 | Invalid amounts cause generic internal errors and break the site | PBQ-5, PBQ-11, PBQ-15, PBQ-32 (site breaks), PBQ-6, PBQ-16 (generic errors); cause proven with the database |
 | R-05 | Find Transactions returns results that don't match the selected account | PBQ-19, PBQ-20 |
 | R-06 | Personal data fields accept any text | PBQ-21, PBQ-24; also through the API: PBQ-31 |
 | R-07 | Session handling | PBQ-22, PBQ-23 (lockout after repeated failed logins was not tested) |
@@ -104,13 +122,15 @@ F-12 was added after exploratory testing, because the feature was missing from t
 | R-10 | Found during testing: one customer can read another customer's data | PBQ-20 |
 | R-11 | Found during API testing: the REST API needs no authentication, so anyone can read customer data, move money, change passwords and clear the database | PBQ-26, PBQ-28, PBQ-29, PBQ-30 |
 | R-12 | Found during API testing: the REST API does not validate input | PBQ-31, PBQ-32, PBQ-33 |
+| R-13 | Found during SQL testing: the database is reachable with the default login and stores credentials as plain text | PBQ-34, PBQ-35 |
 
-R-09 to R-12 were not in the first version of the test plan. They were found during exploratory and API testing and will be added to the plan.
+R-09 to R-13 were not in the first version of the test plan. They were found during exploratory, API and SQL testing and will be added to the plan.
 
-## 6. Not covered by test cases
+## 7. Not covered by test cases
 
 - Admin Page settings: tested only at default values, by design (see the test plan).
 - The SOAP services: not tested directly. The Bookstore services are out of scope.
 - REST calls not tested: `initializeDB`, `setParameter`, the JMS start and stop calls, the position calls (buy, sell), and customers other than 12212.
+- Database: the positions, stock, company and news tables, whether the default database login can change data, and whether the database port is reachable from another computer.
 - About Us, Site Map, Products and Locations: static or external pages.
 - Not tested: a lockout after repeated failed logins, browsers other than Firefox, whether Contact Us messages are stored or sent, performance, and the Loan Provider, Loan Processor, and Threshold settings on the Admin Page.
