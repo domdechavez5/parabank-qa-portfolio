@@ -1,6 +1,6 @@
 # ParaBank QA Portfolio
 
-End-to-end testing of **ParaBank**, a demo online banking application from Parasoft, through both the browser and its REST API: test plan, 136 test cases with evidence, 31 defect reports, a traceability matrix, a test summary report with a go/no-go recommendation, a root cause case study, user acceptance scenarios, and a Postman collection with automatic checks.
+End-to-end testing of **ParaBank**, a demo online banking application from Parasoft, through the browser, its REST API and its database: test plan, 136 test cases and 9 database checks with evidence, 33 defect reports, a traceability matrix, a test summary report with a go/no-go recommendation, a root cause case study, user acceptance scenarios, and a Postman collection with automatic checks.
 
 Author: Dom, Computer Engineering graduate (class of 2026), looking for QA and software testing roles.
 
@@ -10,12 +10,13 @@ All data used is made up. ParaBank is a third-party demo application, run locall
 
 | | |
 |---|---|
-| Scope | 12 browser features, the Home page service links, and the REST API |
+| Scope | 12 browser features, the Home page service links, the REST API, and the application's database |
 | Test cases | 136, all executed: 77 passed, 59 failed (105 in the browser, 31 for the API) |
-| Defects reported | 31: 14 Critical, 4 Major, 13 Minor |
+| Database checks | 9, all executed: 5 passed, 4 failed |
+| Defects reported | 33: 15 Critical, 5 Major, 13 Minor |
 | Automation | A Postman collection of 15 read-only API checks: 12 pass, 3 fail on purpose until two filed defects are fixed |
 | Recommendation | **No-go** as a production banking application |
-| Testing period | October 20 to December 8, 2026 |
+| Testing period | October 20 to December 14, 2026 |
 
 ## The most serious findings
 
@@ -23,11 +24,14 @@ All data used is made up. ParaBank is a third-party demo application, run locall
 - **No login is needed for anything.** Anyone who can reach the API can read any customer's personal data (including the SSN), accounts and transactions (PBQ-26), move money, pay bills, take loans and open accounts (PBQ-28), change a customer's password and take over the account (PBQ-29), and clear the database with one request (PBQ-30).
 - **No input is validated.** Negative, zero and above-balance amounts, overdrafts without limit, an underfunded new account, and invalid personal data are all accepted (PBQ-31).
 
+**In the database**
+- **Passwords and SSNs are stored as plain readable text** (PBQ-35), and the database server listens on all network addresses and accepts the default administrator login with an empty password (PBQ-34).
+
 **In the browser**
 - **Money can be created.** A negative amount in Bill Pay adds money to an account (PBQ-8), and so does a negative down payment in Request Loan (PBQ-14). A negative transfer moves money in the opposite direction (PBQ-3).
 - **Accounts can be taken over.** "Forgot login info?" shows the password in plain text and logs the user in, and appears to need only a matching SSN (PBQ-22).
 - **Customers can read each other's data.** A new customer can open another customer's transactions by typing in a transaction ID (PBQ-20).
-- **One input can break the site.** An amount with more than two decimals, entered in Transfer Funds, Bill Pay, Request Loan or the API, makes most pages fail until the application is restarted (PBQ-5, PBQ-11, PBQ-15, PBQ-32). The [root cause case study](reports/root-cause-case-study.md) traces this to the application log.
+- **One input can break the site.** An amount with a non-zero digit in the third or fourth decimal place, entered in Transfer Funds, Bill Pay, Request Loan or the API, makes most pages fail until the application is restarted (PBQ-5, PBQ-11, PBQ-15, PBQ-32). The [root cause case study](reports/root-cause-case-study.md) traces this to the application log and proves it with the values stored in the database.
 
 ## What's in this repository
 
@@ -40,8 +44,10 @@ All data used is made up. ParaBank is a third-party demo application, run locall
 | API test cases with results (CSV) | [test-cases/parabank-api-test-cases.csv](test-cases/parabank-api-test-cases.csv) |
 | User acceptance scenarios (7) | [test-cases/uat-scenarios.md](test-cases/uat-scenarios.md) |
 | Postman collection with automatic checks | [api-tests/postman/](api-tests/postman/) |
+| SQL queries (read-only, including a reconciliation check) | [sql/reconciliation.sql](sql/reconciliation.sql) |
+| SQL data validation report | [reports/sql-data-validation.md](reports/sql-data-validation.md) |
 | Traceability matrix | [docs/traceability-matrix.md](docs/traceability-matrix.md) |
-| Defect reports (PBQ-3 to PBQ-33) | [bugs/](bugs/) |
+| Defect reports (PBQ-3 to PBQ-35) | [bugs/](bugs/) |
 | Test summary report | [reports/test-summary-report.md](reports/test-summary-report.md) |
 | Root cause case study | [reports/root-cause-case-study.md](reports/root-cause-case-study.md) |
 | Screenshots and other evidence | [reports/evidence/](reports/evidence/) |
@@ -54,18 +60,19 @@ A good place to start is the test summary report, then one defect report from th
 - **Test design:** boundary value analysis, equivalence partitioning, integration checks, and exploratory testing, with each case linked to a feature (or API area) and, when it failed, to a defect.
 - **Execution:** every run started from the same reset baseline. Each result has evidence, and the cases that depend on dates or IDs record them at execution time.
 - **REST API testing:** I imported the application's OpenAPI description into Postman, checked the data against what the browser shows, and tried the same bad inputs on both. I repeated key calls with curl as a second, independent tool, and sent every call with no credentials to find out what needs a login.
+- **Database testing:** I connected to the application's own database and ran read-only SQL queries to compare it with the browser and the API, to check its integrity, to reconcile balances with transactions after normal operations (the check found the loan account with a balance and no transaction), and to see how credentials are stored.
 - **Automation:** a Postman collection of read-only checks that can be re-run in seconds. The checks that describe a known defect are named after it and fail on purpose until it is fixed.
 - **Defect reports:** each one has steps, expected and actual results, severity and priority, environment, and evidence. I reproduced each defect before reporting it, and each one states what was not tested. Findings with one shared cause are grouped, and the same cause in different places is linked.
 - **Checking my own work:** the numbers in the traceability matrix, the test summary report and the test plan were verified against the CSV files and the defect reports with PowerShell commands.
-- **Tools:** Jira (a team-managed space for the defects), Git and GitHub, Firefox, Postman, curl, PowerShell, and the ParaBank console log.
+- **Tools:** Jira (a team-managed space for the defects), Git and GitHub, Firefox, Postman, curl, PowerShell, SQL (HyperSQL's Database Manager), and the ParaBank console log.
 
 ## How I used AI
 
-I used Claude (an AI assistant) to draft documents and test cases, to write the commands and scripts I used (PowerShell commands, curl requests, and the JavaScript checks in the Postman collection), to explain testing terms, to review my work, and to plan the project. I own everything in this repository: I ran every command, read its output, and can explain each test, each defect and each script. The AI was wrong several times, and the way I checked it matters more than the drafts:
+I used Claude (an AI assistant) to draft documents and test cases, to write the commands and scripts I used (PowerShell commands, curl requests, SQL queries, and the JavaScript checks in the Postman collection), to explain testing terms, to review my work, and to plan the project. I own everything in this repository: I ran every command, read its output, and can explain each test, each defect and each script. The AI was wrong several times, and the way I checked it matters more than the drafts:
 
 - **I corrected its wording about regression.** The AI's draft test plan said defects would be retested "after a fix". ParaBank is third-party software and will never be fixed, so I rewrote that part of the plan.
 - **I overruled its priority on a risk.** The AI recommended a medium priority for invalid amounts breaking the site. I saw that the error persisted across pages and broke the whole session, so I raised it to high. Later tests confirmed it (PBQ-5, PBQ-11, PBQ-15, PBQ-32).
-- **I tested its claims against the application.** An AI-written note said Request Loan rejects a down payment above the selected account's balance. My probes showed the check uses the total of all accounts instead, so we corrected the claim in four documents and filed it as a defect (PBQ-13). In the same way, the AI's guess about the cause of the decimals failure was replaced by what the application log showed.
+- **I tested its claims against the application.** An AI-written note said Request Loan rejects a down payment above the selected account's balance. My probes showed the check uses the total of all accounts instead, so we corrected the claim in four documents and filed it as a defect (PBQ-13). In the same way, the AI's guess about the cause of the decimals failure was replaced by what the application log showed, and then by the values stored in the database.
 - **I checked an expected result against the data.** The AI expected a search for 100.00 to return only the transfer I had just made. The baseline data already held a 100.00 entry for that account, so I confirmed it and the expected result was revised openly.
 - **I corrected its reading of tool output.** When a curl command seemed to print no message, the AI explained it as the console cutting off the body. I re-read my output and found the message was there, hidden by the spacing, so the evidence was stronger than the AI had said.
 
@@ -93,9 +100,9 @@ It returns the account without any login (PBQ-26). The same API also documents i
 
 ## Status and next steps
 
-- **Done:** manual testing in the browser, and REST API testing with Postman and curl (this repository).
-- **Planned, not done yet:** SQL data validation and automated UI tests with Playwright run in GitHub Actions. They will be added to this repository as they are completed.
+- **Done:** manual testing in the browser, REST API testing with Postman and curl, and database checks with SQL (this repository).
+- **Planned, not done yet:** automated UI and API tests with Playwright, run in GitHub Actions. They will be added to this repository as they are completed.
 
 ## Limits
 
-This was testing of a demonstration application from the browser and its REST API. It is not a full security audit or a performance test, only Firefox was used, the SOAP services and some REST calls were not tested, and some behaviors (for example whether Contact Us messages are sent) could not be verified. The summary report lists what was not covered.
+This was testing of a demonstration application from the browser, its REST API and its database. It is not a full security audit or a performance test, only Firefox was used, the SOAP services and some REST calls were not tested, whether the database port can be reached from another computer was not tested, and some behaviors (for example whether Contact Us messages are sent) could not be verified. The summary report lists what was not covered.
