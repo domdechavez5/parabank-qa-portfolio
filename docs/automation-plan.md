@@ -9,7 +9,7 @@ Status: draft for review
 This plan says which manual test cases are automated with Playwright, in what order, and which are left out and why. Every automated test traces back to one manual test case (the browser cases in `test-cases/parabank-test-cases.csv` and the API cases in `test-cases/parabank-api-test-cases.csv`). Nothing here is a new test idea. New ideas become manual cases first.
 
 - In scope: the browser cases (UI tests through Playwright) and the REST API cases (through Playwright's request support).
-- Out of scope: the SQL checks (DB-01 to DB-09, they stay SQL), the SOAP services, and the Admin Page settings (tested only at defaults).
+- Out of scope for now: the SQL checks (DB-01 to DB-09, see open question 6), the SOAP services, and the Admin Page settings (tested only at defaults).
 - The tests run against a local ParaBank that is never modified. All data is made up.
 
 ## 2. Decisions
@@ -97,9 +97,11 @@ API tests do not need a browser, so they run in their own Playwright project, on
 3. Do all three browsers run the whole suite, or only the smoke tests in two of them? To be decided when the pipeline is built.
 4. What is behind the overlapping-login lead, and does it also depend on the browser? Until then, one worker.
 5. Does the more-than-two-decimals failure affect only the customer whose account got the amount? Until it is checked, those tests stay isolated.
+6. Should the SQL checks be automated too, and how? Playwright has no database client, so it would need an extra library or a separate script run after the tests. The strongest candidate is the reconciliation check (a balance change equals new credits minus new debits). To be decided after the Playwright waves.
 
 ## 6. Changes
 
 | Date | Change |
 |---|---|
 | December 17, 2026 | First draft |
+| December 17, 2026 | SQL checks changed from out of scope to out of scope for now, and open question 6 added |
