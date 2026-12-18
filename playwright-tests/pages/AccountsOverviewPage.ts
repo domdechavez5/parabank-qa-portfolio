@@ -1,5 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 
+// The Accounts Overview page: a table of accounts with a Total row at the bottom.
 export class AccountsOverviewPage {
   readonly page: Page;
   readonly accountTable: Locator;
@@ -19,6 +20,19 @@ export class AccountsOverviewPage {
     this.totalRow = rows.filter({ hasText: 'Total' });
     // The Balance is the second cell of a row.
     this.totalBalance = this.totalRow.locator('td').nth(1);
+  }
+
+  // The row of one account, found by the account number in its link.
+  // Its cells are: account number, balance, available amount.
+  accountRow(accountId: string): Locator {
+    return this.accountRows.filter({
+      has: this.page.getByRole('link', { name: accountId, exact: true }),
+    });
+  }
+
+  // Clicks an account number to open its Account Details.
+  async openAccount(accountId: string): Promise<void> {
+    await this.accountTable.getByRole('link', { name: accountId, exact: true }).click();
   }
 
   // The text of every account's Balance cell, for example ["-$2300.00", "$10.45", ...].
