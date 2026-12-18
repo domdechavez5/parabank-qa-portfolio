@@ -6,6 +6,7 @@ export class LoginPage {
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
+  readonly registerLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -15,6 +16,7 @@ export class LoginPage {
     this.usernameInput = this.loginPanel.locator('input[name="username"]');
     this.passwordInput = this.loginPanel.locator('input[name="password"]');
     this.loginButton = this.loginPanel.getByRole('button', { name: 'Log In' });
+    this.registerLink = this.loginPanel.getByRole('link', { name: 'Register' });
   }
 
   async open(): Promise<void> {
@@ -25,5 +27,9 @@ export class LoginPage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
+  }
+
+  async openRegistration(): Promise<void> {
+    await this.registerLink.click();
   }
 }
