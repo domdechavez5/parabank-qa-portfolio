@@ -7,6 +7,7 @@ export class MainMenu {
   readonly openNewAccountLink: Locator;
   readonly accountsOverviewLink: Locator;
   readonly transferFundsLink: Locator;
+  readonly billPayLink: Locator;
   readonly logOutLink: Locator;
 
   constructor(page: Page) {
@@ -15,6 +16,7 @@ export class MainMenu {
     this.openNewAccountLink = this.menu.getByRole('link', { name: 'Open New Account' });
     this.accountsOverviewLink = this.menu.getByRole('link', { name: 'Accounts Overview' });
     this.transferFundsLink = this.menu.getByRole('link', { name: 'Transfer Funds' });
+    this.billPayLink = this.menu.getByRole('link', { name: 'Bill Pay' });
     this.logOutLink = this.menu.getByRole('link', { name: 'Log Out' });
   }
 
@@ -28,6 +30,10 @@ export class MainMenu {
 
   async openTransferFunds(): Promise<void> {
     await this.transferFundsLink.click();
+  }
+
+  async openBillPay(): Promise<void> {
+    await this.billPayLink.click();
   }
 
   async logOut(): Promise<void> {
