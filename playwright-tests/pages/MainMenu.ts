@@ -20,6 +20,11 @@ export class MainMenu {
     this.logOutLink = this.menu.getByRole('link', { name: 'Log Out' });
   }
 
+  // Clicks any entry of the menu by the name it shows, for example "Update Contact Info".
+  async openItem(name: string): Promise<void> {
+    await this.menu.getByRole('link', { name, exact: true }).click();
+  }
+
   async openNewAccount(): Promise<void> {
     await this.openNewAccountLink.click();
   }
