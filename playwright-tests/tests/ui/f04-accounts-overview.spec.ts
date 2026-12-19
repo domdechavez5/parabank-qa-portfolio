@@ -138,3 +138,86 @@ test(
     await expect(details.valueOf('Type:')).toHaveText('Credit');
   }
 );
+
+// Automates manual test case TC-F04-04.
+// Reads john's data only. Same rule as the manual case with different counts: the manual run
+// made a setup transfer, so 13122 held four entries (two credits, two debits). Here nothing is
+// changed, so it holds its three seeded entries: two credits and one debit (the PBQ-25 entry).
+// The rule: each filter lists only entries of that type, and credits plus debits equal the entries
+// listed for All (2 + 1 = 3 here).
+// Every filter step changes the number of rows (3, 2, 1, 3), so waiting for the new count is also
+// how the test waits for the page to refill the table.
+test('TC-F04-04: filter Account Activity by transaction type', { tag: '@regression' }, async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login('john', 'demo');
+
+  const overview = new AccountsOverviewPage(page);
+  await expect(overview.accountLinks).toHaveCount(11);
+  await overview.openAccount('13122');
+
+  const activity = new AccountActivityPage(page);
+
+  // All (the default): the three seeded entries
+  await expect(activity.rows).toHaveCount(3);
+
+  // Credit: only credits
+  await activity.filterByType('Credit');
+  await expect(activity.rows).toHaveCount(2);
+  await expect(activity.rowsWithCredit).toHaveCount(2);
+  await expect(activity.rowsWithDebit).toHaveCount(0);
+
+  // Debit: only debits
+  await activity.filterByType('Debit');
+  await expect(activity.rows).toHaveCount(1);
+  await expect(activity.rowsWithDebit).toHaveCount(1);
+  await expect(activity.rowsWithCredit).toHaveCount(0);
+
+  // All again: credits plus debits (2 + 1) equal everything (3)
+  await activity.filterByType('All');
+  await expect(activity.rows).toHaveCount(3);
+});
+
+// Automates manual test case TC-F04-05.
+// Reads john's data only. The rule: the Transaction Details page shows the same date,
+// description, type and amount as the transaction's row, plus the transaction ID.
+// The manual case used a debit. john's only seeded debit is the PBQ-25 entry, so this test
+// uses a seeded credit of 1000.00 instead. The date comes from the row, never typed:
+// seeded dates move with the day ParaBank was started.
+test("TC-F04-05: a transaction's details match its row in the account activity", { tag: '@regression' }, async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login('john', 'demo');
+
+  const overview = new AccountsOverviewPage(page);
+  await expect(overview.accountLinks).toHaveCount(11);
+  await overview.openAccount('13122');
+
+  // 1. Find the seeded credit of 1000.00 and note its values from the row
+  const activity = new AccountActivityPage(page);
+  await expect(activity.rows).toHaveCount(3);
+  const row = activity.rowWithCredit('$1000.00');
+  await expect(row).toHaveCount(1);
+
+  const date = (await row.locator('td').nth(0).innerText()).trim();
+  const description = (await row.locator('td').nth(1).innerText()).trim();
+  const amount = (await row.locator('td').nth(3).innerText()).trim();
+  const expectedType = 'Credit'; // the amount is in the Credit column of this row
+
+  // The link in the row points to transaction.htm?id=<number>; the number is the transaction ID
+  const href = await row.getByRole('link').getAttribute('href');
+  const transactionId = (href ?? '').split('id=')[1];
+  expect(transactionId).toMatch(/^\d+$/);
+
+  // 2. Click its description
+  await row.getByRole('link').click();
+
+  // 3. The details page shows the same values, plus the ID
+  const details = new TransactionDetailsPage(page);
+  await expect(details.heading).toBeVisible();
+  await expect(details.valueOf('Transaction ID:')).toHaveText(transactionId);
+  await expect(details.valueOf('Date:')).toHaveText(date);
+  await expect(details.valueOf('Description:')).toHaveText(description);
+  await expect(details.valueOf('Type:')).toHaveText(expectedType);
+  await expect(details.valueOf('Amount:')).toHaveText(amount);
+});
