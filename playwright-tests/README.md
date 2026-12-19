@@ -2,7 +2,7 @@
 
 Automated browser and API tests for ParaBank, a demo bank by Parasoft that runs locally and is never modified. Each test automates a manual test case from this repository. The plan, with the order of work and what is left out, is in [docs/automation-plan.md](../docs/automation-plan.md).
 
-Status: the project is set up and the first wave of tests is next.
+Status: wave 1 (the eight smoke tests) is done. Wave 2, the read-only tests on john and the logged-out pages, is next.
 
 ## Requirements
 
@@ -58,9 +58,9 @@ Dates, and account numbers or transaction IDs created during a run, are never ty
 
 Tests run one after another. While tests ran at the same time, ParaBank sometimes showed one test user another customer's page after a second login. The cause is not known yet, so results are only trusted when nothing overlaps.
 
-## Planned folder layout
+## Folder layout
 
-Folders are created when the first file needs them.
+Folders are created when the first file needs them. `tests/api` does not exist yet.
 
 | Folder | Content |
 |---|---|
