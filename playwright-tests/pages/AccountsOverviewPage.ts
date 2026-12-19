@@ -30,6 +30,16 @@ export class AccountsOverviewPage {
     });
   }
 
+  // The Balance cell of one account's row (the second cell).
+  balanceCell(accountId: string): Locator {
+    return this.accountRow(accountId).locator('td').nth(1);
+  }
+
+  // The Available Amount cell of one account's row (the third cell).
+  availableCell(accountId: string): Locator {
+    return this.accountRow(accountId).locator('td').nth(2);
+  }
+
   // Clicks an account number to open its Account Details.
   async openAccount(accountId: string): Promise<void> {
     await this.accountTable.getByRole('link', { name: accountId, exact: true }).click();
