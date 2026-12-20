@@ -83,6 +83,61 @@ for (const protectedPage of protectedPages) {
   });
 }
 
+// Automates manual test case TC-F11-02, which failed in manual testing: defect PBQ-23.
+// Reads john's data only: john logs in and out, nothing is changed.
+// The rule: after logging out, the Back button must not show john's account data.
+// What the three Playwright browsers did in an observation run (3 runs each, same every time):
+//   firefox: shows the saved Accounts Overview with all 11 accounts (the defect);
+//   chromium: shows the error page, but still john's name and the menu;
+//   webkit: shows the error page with the login panel.
+// So the test is an expected failure in firefox only. test.fail(condition, description) applies
+// the marker only when the condition is true. Playwright's Firefox is its own build, not the
+// Firefox installed on this computer, so PBQ-23 itself is unchanged until it is repeated by hand.
+test(
+  'TC-F11-02 [PBQ-23]: use the browser Back button after logging out',
+  { tag: '@regression', annotation: { type: 'issue', description: 'PBQ-23' } },
+  async ({ page, browserName }) => {
+    test.fail(browserName === 'firefox', 'PBQ-23: Back shows the saved Accounts Overview page after logging out');
+
+    // 1. Log in as john, open Accounts Overview, and click Log Out
+    const loginPage = new LoginPage(page);
+    await loginPage.open();
+    await loginPage.login('john', 'demo');
+
+    const overview = new AccountsOverviewPage(page);
+    await expect(overview.accountLinks).toHaveCount(11);
+
+    const menu = new MainMenu(page);
+    await menu.logOut();
+    await expect(loginPage.loginPanel).toBeVisible();
+
+    // 2. Click the browser's Back button
+    await page.goBack();
+
+    // 3. Expected: no account data. The page that appears is the error page (the same one
+    //    ParaBank shows for a protected page without a session, see TC-F11-03 to TC-F11-05).
+    //    It is checked first, so we know the page has reached its final state before we check
+    //    that nothing is missing. The text in quotes appears in the failure message.
+    const errorPage = new ErrorPage(page);
+    await expect(
+      errorPage.heading,
+      'after logging out, the Back button must not show the saved Accounts Overview page'
+    ).toBeVisible();
+    await expect(overview.accountLinks).toHaveCount(0);
+
+    // 4. Manual step: try to click Update Contact Info on the page that appears.
+    //    chromium still shows the menu, but webkit shows the login panel, so there is nothing to
+    //    click there. Where the link exists, it must not open the form.
+    const updateLink = menu.menu.getByRole('link', { name: 'Update Contact Info', exact: true });
+    if ((await updateLink.count()) > 0) {
+      await updateLink.click();
+      await expect(page).toHaveURL(/updateprofile\.htm/);
+      await expect(errorPage.heading).toBeVisible();
+      await expect(errorPage.panel.locator('table, input, select')).toHaveCount(0);
+    }
+  }
+);
+
 // Automates manual test case TC-F11-06.
 // Same rule as the manual case with different data: the second user is a new customer from the
 // fixture (the manual case used tester01), and the account number is read from the page (the
