@@ -5,6 +5,7 @@ import { RegisterPage } from '../../pages/RegisterPage';
 import { MainMenu } from '../../pages/MainMenu';
 import { AccountsOverviewPage } from '../../pages/AccountsOverviewPage';
 import { AccountDetailsPage } from '../../pages/AccountDetailsPage';
+import { ErrorPage } from '../../pages/ErrorPage';
 
 // Automates manual test case TC-F01-01 (test-cases/parabank-test-cases.csv).
 // Same rule as the manual case with different data: the username is unique
@@ -73,4 +74,98 @@ test('TC-F01-08: log in again as a newly registered user', { tag: '@smoke' }, as
   await expect(
     overview.accountRow(registeredCustomer.accountId).locator('td').nth(1)
   ).toHaveText('$515.50');
+});
+
+// Automates manual test case TC-F01-02.
+// Reads john's data only: the registration is rejected, so nothing is created or changed.
+// Same details as TC-F01-01 except the username, which is john's.
+// Assumption: ParaBank was restarted, so john / demo has the baseline data.
+test('TC-F01-02: register with a username that already exists', { tag: '@regression' }, async ({ page }) => {
+  const customer = { ...newCustomer(), username: 'john' };
+
+  // 1. Open the registration form and submit it with the username john
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.openRegistration();
+
+  const registerPage = new RegisterPage(page);
+  await registerPage.register(customer);
+
+  // 2. Expected: rejected, with a message beside the Username field.
+  //    The two password fields are cleared, and there is no success message.
+  await expect(registerPage.errors.username).toHaveText('This username already exists.');
+  await expect(registerPage.passwordInput).toHaveValue('');
+  await expect(registerPage.confirmPasswordInput).toHaveValue('');
+  await expect(registerPage.successMessage).toHaveCount(0);
+
+  // 3. john can still log in with the original password, and his data is unchanged
+  await loginPage.login('john', 'demo');
+  await expect(page).toHaveURL(/overview\.htm/);
+
+  const overview = new AccountsOverviewPage(page);
+  await expect(overview.accountLinks).toHaveCount(11);
+  await expect(overview.totalBalance).toHaveText('$1692.67');
+});
+
+// Automates manual test case TC-F01-03.
+// The registration is rejected, so nothing is created. Same details as TC-F01-01
+// except that the confirmation differs from the password.
+test('TC-F01-03: register with a password and confirmation that do not match', { tag: '@regression' }, async ({ page }) => {
+  const customer = newCustomer();
+
+  // 1. Open the registration form and submit it with a different confirmation
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.openRegistration();
+
+  const registerPage = new RegisterPage(page);
+  await registerPage.register(customer, 'Test1235');
+
+  // 2. Expected: rejected, with a message beside the Confirm field, and both password fields cleared
+  await expect(registerPage.errors.confirm).toHaveText('Passwords did not match.');
+  await expect(registerPage.passwordInput).toHaveValue('');
+  await expect(registerPage.confirmPasswordInput).toHaveValue('');
+  await expect(registerPage.successMessage).toHaveCount(0);
+
+  // 3. No user was created: logging in with that username and password fails.
+  //    The login panel is also on the registration page, so the test uses it from there.
+  await loginPage.login(customer.username, customer.password);
+  const errorPage = new ErrorPage(page);
+  await expect(errorPage.message).toHaveText('The username and password could not be verified.');
+});
+
+// Automates manual test case TC-F01-04.
+// The registration is rejected, so nothing is created. All fields are left empty.
+test('TC-F01-04: submit the registration form with all fields empty', { tag: '@regression' }, async ({ page }) => {
+  // 1. Open the registration form and click Register without typing anything
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.openRegistration();
+
+  const registerPage = new RegisterPage(page);
+  await registerPage.registerButton.click();
+
+  // 2. Expected: a message beside every required field
+  const requiredMessages = [
+    { error: registerPage.errors.firstName, message: 'First name is required.' },
+    { error: registerPage.errors.lastName, message: 'Last name is required.' },
+    { error: registerPage.errors.address, message: 'Address is required.' },
+    { error: registerPage.errors.city, message: 'City is required.' },
+    { error: registerPage.errors.state, message: 'State is required.' },
+    { error: registerPage.errors.zipCode, message: 'Zip Code is required.' },
+    { error: registerPage.errors.ssn, message: 'Social Security Number is required.' },
+    { error: registerPage.errors.username, message: 'Username is required.' },
+    { error: registerPage.errors.password, message: 'Password is required.' },
+    { error: registerPage.errors.confirm, message: 'Password confirmation is required.' },
+  ];
+  for (const { error, message } of requiredMessages) {
+    await expect(error).toHaveText(message);
+  }
+
+  // 3. Phone # shows no message, because it is optional (the manual case found this with a
+  //    follow-up probe: the form was accepted with every field filled except Phone #)
+  await expect(registerPage.errors.phone).toHaveCount(0);
+
+  // No success message: no user was created
+  await expect(registerPage.successMessage).toHaveCount(0);
 });
