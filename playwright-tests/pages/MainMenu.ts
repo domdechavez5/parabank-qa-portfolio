@@ -4,6 +4,7 @@ import { type Locator, type Page } from '@playwright/test';
 export class MainMenu {
   readonly page: Page;
   readonly menu: Locator;
+  readonly welcomeText: Locator;
   readonly openNewAccountLink: Locator;
   readonly accountsOverviewLink: Locator;
   readonly transferFundsLink: Locator;
@@ -13,6 +14,8 @@ export class MainMenu {
   constructor(page: Page) {
     this.page = page;
     this.menu = this.page.locator('#leftPanel');
+    // The line at the top of the menu: "Welcome" followed by the customer's name
+    this.welcomeText = this.menu.locator('.smallText');
     this.openNewAccountLink = this.menu.getByRole('link', { name: 'Open New Account' });
     this.accountsOverviewLink = this.menu.getByRole('link', { name: 'Accounts Overview' });
     this.transferFundsLink = this.menu.getByRole('link', { name: 'Transfer Funds' });
