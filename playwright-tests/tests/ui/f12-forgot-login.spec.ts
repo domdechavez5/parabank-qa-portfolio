@@ -1,8 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures';
+import { type Page } from '@playwright/test';
 import { johnDetails } from '../../data/lookupDetails';
 import { LoginPage } from '../../pages/LoginPage';
 import { LookupPage } from '../../pages/LookupPage';
 import { MainMenu } from '../../pages/MainMenu';
+import { ErrorPage } from '../../pages/ErrorPage';
+import { AccountsOverviewPage } from '../../pages/AccountsOverviewPage';
 
 // Automates manual test case TC-F12-02, which failed in manual testing: defect PBQ-22.
 // The test states the CORRECT behaviour (the password is not displayed and the user is not
@@ -91,3 +94,123 @@ test('TC-F12-05: submit the lookup form with only the names filled in', { tag: '
   await expect(lookupPage.lastNameInput).toHaveValue('User');
   await expect(lookupPage.successText).toHaveCount(0);
 });
+
+// The tests below use the registeredCustomer fixture: a new customer with its own username and
+// its own SSN, left logged in. The manual preconditions say "registered and logged out", so each
+// test first logs out, then opens the Forgot login info? form from the home page.
+async function openLookupLoggedOut(page: Page): Promise<LookupPage> {
+  await new MainMenu(page).logOut();
+  const loginPage = new LoginPage(page);
+  await expect(loginPage.loginPanel).toBeVisible();
+  await loginPage.openForgotLogin();
+  return new LookupPage(page);
+}
+
+// Automates manual test case TC-F12-01, which failed in manual testing: defect PBQ-22.
+// Same rule as the manual case with different data (a unique customer, not tester01).
+// The test states the CORRECT behaviour, so it fails while the defect exists (see TC-F12-02).
+// The annotation puts the customer's username in the report, so it can be compared with the
+// username the page displays.
+test(
+  'TC-F12-01 [PBQ-22]: look up login info with matching details of a registered customer',
+  { tag: '@regression', annotation: { type: 'issue', description: 'PBQ-22' } },
+  async ({ page, registeredCustomer }) => {
+    test.fail();
+    test.info().annotations.push({ type: 'customer', description: registeredCustomer.username });
+
+    // 1. Log out, click Forgot login info?, fill in the customer's details and submit
+    const lookupPage = await openLookupLoggedOut(page);
+    await lookupPage.lookUp(registeredCustomer);
+
+    // 2. Expected: the password is not displayed and the user is not logged in
+    await expect(lookupPage.passwordLabel, 'the password must not be displayed').toHaveCount(0);
+    await expect(
+      new MainMenu(page).logOutLink,
+      'the user must not be logged in after a lookup'
+    ).toHaveCount(0);
+  }
+);
+
+// Automates manual test case TC-F12-03. A wrong SSN is refused, which is correct behaviour.
+test('TC-F12-03: look up login info with a wrong SSN', { tag: '@regression' }, async ({ page, registeredCustomer }) => {
+  // 1. Log out, click Forgot login info?, fill in the customer's details with a wrong SSN and submit
+  const lookupPage = await openLookupLoggedOut(page);
+  await lookupPage.lookUp({ ...registeredCustomer, ssn: '111-11-1111' });
+
+  // 2. Expected: a generic message that does not say which detail was wrong, and no login info
+  const errorPage = new ErrorPage(page);
+  await expect(errorPage.heading).toBeVisible();
+  await expect(errorPage.message).toHaveText('The customer information provided could not be found.');
+  await expect(lookupPage.passwordLabel).toHaveCount(0);
+  await expect(new MainMenu(page).logOutLink).toHaveCount(0);
+});
+
+// Automates manual test cases TC-F12-06 and TC-F12-07, which failed in manual testing: defect PBQ-22.
+// The steps are the same; only the wrong detail differs, so one loop creates one test per row.
+// The correct behaviour (assumption from the manual cases: all the details must match) is that the
+// lookup fails and no login info is shown. Today the SSN alone is enough, so the tests fail.
+const wrongDetails = [
+  {
+    id: 'TC-F12-06',
+    title: 'look up login info with a correct SSN and a wrong first name',
+    wrong: { firstName: 'Wrong' },
+  },
+  {
+    id: 'TC-F12-07',
+    title: 'look up login info with a correct SSN and a wrong zip code',
+    wrong: { zipCode: '99999' },
+  },
+];
+
+for (const row of wrongDetails) {
+  test(
+    `${row.id} [PBQ-22]: ${row.title}`,
+    { tag: '@regression', annotation: { type: 'issue', description: 'PBQ-22' } },
+    async ({ page, registeredCustomer }) => {
+      test.fail();
+
+      // 1. Log out, click Forgot login info?, fill in the customer's details with one wrong
+      //    detail and submit
+      const lookupPage = await openLookupLoggedOut(page);
+      await lookupPage.lookUp({ ...registeredCustomer, ...row.wrong });
+
+      // 2. Expected: the lookup fails and no login info is shown
+      await expect(lookupPage.successText, 'the lookup must fail when a detail does not match').toHaveCount(0);
+      await expect(lookupPage.passwordLabel, 'the password must not be displayed').toHaveCount(0);
+    }
+  );
+}
+
+// Automates manual test case TC-F12-08, which failed in manual testing: defect PBQ-22.
+// Same rule as the manual case with different data (a unique customer; the manual case used
+// john's details and tester01's). The manual steps click menu links on the page after the lookup.
+// The correct behaviour has no logged-in menu, so the test types the two addresses instead.
+// The tables and the form exist in the page's own HTML as soon as a logged-in page opens
+// (the page fills them afterwards), so a count of 0 cannot pass too early on a logged-in page.
+test(
+  'TC-F12-08 [PBQ-22]: check whether the user is logged in after a lookup',
+  { tag: '@regression', annotation: { type: 'issue', description: 'PBQ-22' } },
+  async ({ page, registeredCustomer }) => {
+    test.fail();
+
+    // 1. Log out, look up the customer's login info, then open Accounts Overview without logging in
+    const lookupPage = await openLookupLoggedOut(page);
+    await lookupPage.lookUp(registeredCustomer);
+
+    const overview = new AccountsOverviewPage(page);
+    await page.goto('overview.htm');
+
+    // 2. Expected: no account is available without a password
+    await expect(
+      overview.accountTable,
+      'Accounts Overview must not be shown without a login'
+    ).toHaveCount(0);
+
+    // 3. Open Update Contact Info the same way. Expected: no personal details are shown
+    await page.goto('updateprofile.htm');
+    await expect(
+      page.locator('[id="customer.firstName"]'),
+      'personal details must not be shown without a login'
+    ).toHaveCount(0);
+  }
+);
