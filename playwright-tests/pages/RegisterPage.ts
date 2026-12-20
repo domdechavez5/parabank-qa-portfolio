@@ -1,6 +1,20 @@
 import { type Locator, type Page } from '@playwright/test';
 import { type Customer } from '../data/customers';
 
+// The fields that can show an error message beside them.
+type ErrorField =
+  | 'firstName'
+  | 'lastName'
+  | 'address'
+  | 'city'
+  | 'state'
+  | 'zipCode'
+  | 'phone'
+  | 'ssn'
+  | 'username'
+  | 'password'
+  | 'confirm';
+
 // The registration form ("Signing up is easy!") and the page that follows it.
 export class RegisterPage {
   readonly page: Page;
@@ -17,6 +31,9 @@ export class RegisterPage {
   readonly confirmPasswordInput: Locator;
   readonly registerButton: Locator;
   readonly successMessage: Locator;
+  // The message beside each field. Phone # has none in ParaBank (it is optional), so
+  // errors.phone matches nothing, which a test can use to check that it is optional.
+  readonly errors: Record<ErrorField, Locator>;
 
   constructor(page: Page) {
     this.page = page;
@@ -36,6 +53,22 @@ export class RegisterPage {
     this.confirmPasswordInput = form.locator('[id="repeatedPassword"]');
     this.registerButton = form.getByRole('button', { name: 'Register' });
 
+    // The message beside a field has the id of the field plus ".errors"
+    const error = (fieldId: string): Locator => form.locator(`[id="${fieldId}.errors"]`);
+    this.errors = {
+      firstName: error('customer.firstName'),
+      lastName: error('customer.lastName'),
+      address: error('customer.address.street'),
+      city: error('customer.address.city'),
+      state: error('customer.address.state'),
+      zipCode: error('customer.address.zipCode'),
+      phone: error('customer.phoneNumber'),
+      ssn: error('customer.ssn'),
+      username: error('customer.username'),
+      password: error('customer.password'),
+      confirm: error('repeatedPassword'),
+    };
+
     // On the page that replaces the form after a successful registration
     this.successMessage = this.page.getByText('Your account was created successfully');
   }
@@ -45,8 +78,9 @@ export class RegisterPage {
     return this.page.getByText(`Welcome ${username}`);
   }
 
-  // Fills in the whole form (the password is typed twice) and clicks Register.
-  async register(customer: Customer): Promise<void> {
+  // Fills in the whole form and clicks Register. The password is typed twice; the second
+  // time is the same by default, and a test can pass a different one to make them differ.
+  async register(customer: Customer, confirmPassword: string = customer.password): Promise<void> {
     await this.firstNameInput.fill(customer.firstName);
     await this.lastNameInput.fill(customer.lastName);
     await this.addressInput.fill(customer.address);
@@ -57,7 +91,7 @@ export class RegisterPage {
     await this.ssnInput.fill(customer.ssn);
     await this.usernameInput.fill(customer.username);
     await this.passwordInput.fill(customer.password);
-    await this.confirmPasswordInput.fill(customer.password);
+    await this.confirmPasswordInput.fill(confirmPassword);
     await this.registerButton.click();
   }
 }
