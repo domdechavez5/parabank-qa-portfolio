@@ -1,6 +1,6 @@
 # ParaBank Playwright Automation Plan
 
-Last updated: December 17, 2026
+Last updated: December 20, 2026
 
 Status: draft for review
 
@@ -36,7 +36,7 @@ Expected results follow the manual Status: Pass means a normal test, Fail means 
 |---|---|---|---|---|
 | 1 | R | @smoke | TC-F02-01, TC-F04-01, TC-F11-01 | Login, the total equals the sum of the balances, log out. Read-only on john |
 | 1 | U | @smoke | TC-F01-01, TC-F01-08, TC-F03-01, TC-F05-01, TC-F06-01 | The paths of three customer scenarios (sign up, move money, pay a bill). Transfer and bill pay use the new user's two accounts |
-| 2 | R | @regression | TC-F02-02, TC-F02-03, TC-F04-02, TC-F04-04, TC-F04-05, TC-F04-06, TC-F04-07, TC-F11-02, TC-F11-03, TC-F11-04, TC-F11-05 | Wrong and empty login, account and transaction details, filters, protected pages after logging out. The Back-button case runs in the firefox project only, and its result is an observation first because it was seen on one Firefox version |
+| 2 | R | @regression | TC-F02-02, TC-F02-03, TC-F04-02, TC-F04-04, TC-F04-05, TC-F04-06, TC-F04-07, TC-F11-02, TC-F11-03, TC-F11-04, TC-F11-05 | Wrong and empty login, account and transaction details, filters, protected pages after logging out. The Back-button case runs in all three projects and is an expected failure in firefox only, where it shows the known defect (see the Changes table) |
 | 2 | U | @regression | TC-F11-06 | Switching from john to a new user |
 | 3 | R | @regression | TC-F01-02, TC-F01-03, TC-F01-04, TC-F10-01, TC-F10-02, TC-F10-03, TC-F10-04, TC-F10-05, TC-F12-02, TC-F12-04, TC-F12-05 | Logged-out form checks that create or change nothing. The Contact Us success case checks the page text only, because the console cannot be seen |
 | 3 | U | @regression | TC-F01-05, TC-F01-06, TC-F01-07, TC-F01-09, TC-F01-10, TC-F08-01, TC-F08-02, TC-F08-03, TC-F08-04, TC-F08-05, TC-F12-01, TC-F12-03, TC-F12-06, TC-F12-07, TC-F12-08 | Registration with invalid formats, privacy between customers, contact info updates, account recovery |
@@ -105,3 +105,4 @@ API tests do not need a browser, so they run in their own Playwright project, on
 |---|---|
 | December 17, 2026 | First draft |
 | December 17, 2026 | SQL checks changed from out of scope to out of scope for now, and open question 6 added |
+| December 20, 2026 | The Back-button case now runs in all three projects instead of firefox only. In an observation run, Playwright's firefox showed the saved Accounts Overview with the accounts (the known defect), chromium showed the error page but still the customer's name and the menu, and webkit showed the login panel. Only firefox is marked as an expected failure |
