@@ -2,7 +2,7 @@
 
 Automated browser and API tests for ParaBank, a demo bank by Parasoft that runs locally and is never modified. Each test automates a manual test case from this repository. The plan, with the order of work and what is left out, is in [docs/automation-plan.md](../docs/automation-plan.md).
 
-Status: wave 1 (the eight smoke tests) is done. Wave 2, the read-only tests on john and the logged-out pages, is next.
+Status: waves 1 to 3 are done (46 browser tests). Wave 4, the money and search tests, is next.
 
 ## Requirements
 
