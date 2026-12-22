@@ -19,13 +19,14 @@ export class BillPayPage {
   readonly resultPanel: Locator;
   readonly resultHeading: Locator;
   readonly errorPanel: Locator;
+  // All the validation messages. They are always in the page, and shown or hidden.
+  readonly validationMessages: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.form = this.page.locator('#billpayForm');
 
-    // These fields are found by their name. The phone field's id changes on every
-    // page load, so its id cannot be used.
+    // Found by name: the phone field's id changes on every page load
     this.payeeNameInput = this.form.locator('input[name="payee.name"]');
     this.addressInput = this.form.locator('input[name="payee.address.street"]');
     this.cityInput = this.form.locator('input[name="payee.address.city"]');
@@ -41,12 +42,15 @@ export class BillPayPage {
     this.resultPanel = this.page.locator('#billpayResult');
     this.resultHeading = this.resultPanel.getByRole('heading', { name: 'Bill Payment Complete' });
     this.errorPanel = this.page.locator('#billpayError');
+    this.validationMessages = this.form.locator('span.error');
+  }
+
+  // One validation message, by the last part of its id, for example "account-empty".
+  message(name: string): Locator {
+    return this.form.locator(`#validationModel-${name}`);
   }
 
   // Fills in the payee, the amount and the From account, and clicks Send Payment.
-  // The amount is text, so later tests can type things like "abc" or "10.001".
-  // The account number is typed twice (Account # and Verify Account #). The second
-  // one is the same by default, and a later test can pass a different one.
   async payBill(
     payee: Payee,
     amount: string,
