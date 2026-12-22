@@ -11,6 +11,8 @@ export class TransferFundsPage {
   readonly resultPanel: Locator;
   readonly resultHeading: Locator;
   readonly errorPanel: Locator;
+  // The messages about the amount. They are always in the page, and hidden.
+  readonly validationMessages: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -23,12 +25,10 @@ export class TransferFundsPage {
     this.resultPanel = this.page.locator('#showResult');
     this.resultHeading = this.resultPanel.getByRole('heading', { name: 'Transfer Complete!' });
     this.errorPanel = this.page.locator('#showError');
+    this.validationMessages = this.page.locator('#showForm p.error');
   }
 
-  // Types the amount, chooses both accounts and clicks Transfer.
-  // The amount is text, not a number, so that later tests can type things like
-  // "abc" or "10.001". The page preselects the first account in both lists, so
-  // both accounts are always chosen explicitly.
+  // Types the amount (as text), chooses both accounts and clicks Transfer.
   async transfer(amount: string, fromAccountId: string, toAccountId: string): Promise<void> {
     await this.amountInput.fill(amount);
     await this.fromAccountSelect.selectOption({ label: fromAccountId });
