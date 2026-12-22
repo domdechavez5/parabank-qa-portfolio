@@ -1,6 +1,6 @@
 # ParaBank Playwright Automation Plan
 
-Last updated: December 20, 2026
+Last updated: December 22, 2026
 
 Status: draft for review
 
@@ -45,7 +45,7 @@ Expected results follow the manual Status: Pass means a normal test, Fail means 
 | 4 | U | @regression | TC-F06-02, TC-F06-03, TC-F06-04, TC-F06-05, TC-F06-06, TC-F06-07, TC-F06-08, TC-F06-09, TC-F06-10, TC-F06-12 | Bill Pay |
 | 4 | U | @regression | TC-F09-01, TC-F09-04, TC-F09-05, TC-F09-07, TC-F09-08, TC-F09-09, TC-F09-10, TC-F09-11, TC-F09-12, TC-F09-14 | Request Loan. The loan result checks the new account and the From account only, because how a loan counts in the total is an open question |
 | 4 | U | @regression | TC-F07-01, TC-F07-02, TC-F07-03, TC-F07-06, TC-F07-08, TC-F07-09, TC-F07-10, TC-F07-11, TC-F07-12, TC-F07-13 | Find Transactions without relative dates |
-| 5 | X | @isolated | TC-F05-07, TC-F06-11, TC-F09-13 | More than two decimals breaks the site until restart. Run last, then restart ParaBank. While it is unknown whether only the affected customer is hit, they stay isolated |
+| 5 | X | @isolated | TC-F05-07, TC-F06-11, TC-F09-13 | More than two decimals breaks the site until restart. Run last, then restart ParaBank. An observation suggests only the affected customer is hit. They stay isolated, with their own command: npm run test:isolated |
 | 6 | U | @regression | TC-F04-03, TC-F07-04, TC-F07-05, TC-F07-07 | Need dates worked out at run time (a date helper, and a decision about time zones) |
 
 ### Browser cases not automated
@@ -96,7 +96,7 @@ API tests do not need a browser, so they run in their own Playwright project, on
 2. Which customer data can be created through the API instead of the browser? Setup through the API is faster and more isolated, but it has not been checked.
 3. Do all three browsers run the whole suite, or only the smoke tests in two of them? To be decided when the pipeline is built.
 4. What is behind the overlapping-login lead, and does it also depend on the browser? Until then, one worker.
-5. Does the more-than-two-decimals failure affect only the customer whose account got the amount? Until it is checked, those tests stay isolated.
+5. Does the more-than-two-decimals failure affect only the customer whose account got the amount? Observed once: the smoke tests (john and new customers) all passed right after the three isolated tests, without a restart. Not checked for every page or for the API.
 6. Should the SQL checks be automated too, and how? Playwright has no database client, so it would need an extra library or a separate script run after the tests. The strongest candidate is the reconciliation check (a balance change equals new credits minus new debits). To be decided after the Playwright waves.
 
 ## 6. Changes
@@ -106,3 +106,4 @@ API tests do not need a browser, so they run in their own Playwright project, on
 | December 17, 2026 | First draft |
 | December 17, 2026 | SQL checks changed from out of scope to out of scope for now, and open question 6 added |
 | December 20, 2026 | The Back-button case now runs in all three projects instead of firefox only. In an observation run, Playwright's firefox showed the saved Accounts Overview with the accounts (the known defect), chromium showed the error page but still the customer's name and the menu, and webkit showed the login panel. Only firefox is marked as an expected failure |
+| December 22, 2026 | The isolated tests got their own folder and command, and open question 5 has a first observation |
