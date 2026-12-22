@@ -30,6 +30,7 @@ npx playwright install
 | `npm run test:chromium` | Runs all tests in Chromium only |
 | `npm run list` | Lists the tests without running them |
 | `npm run report` | Opens the HTML report of the last run |
+| `npm run test:isolated` | Runs only the tests that break ParaBank. Restart ParaBank afterwards |
 
 To point the tests at another address, set `BASE_URL` before running. The address must end with a slash:
 
