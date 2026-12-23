@@ -2,7 +2,7 @@
 
 Automated browser and API tests for ParaBank, a demo bank by Parasoft that runs locally and is never modified. Each test automates a manual test case from this repository. The plan, with the order of work and what is left out, is in [docs/automation-plan.md](../docs/automation-plan.md).
 
-Status: waves 1 to 3 are done (46 browser tests). Wave 4, the money and search tests, is next.
+Status: all 99 planned browser tests are done (96 in npm test, 3 in npm run test:isolated). The API tests are next.
 
 ## Requirements
 
@@ -66,6 +66,7 @@ Folders are created when the first file needs them. `tests/api` does not exist y
 | Folder | Content |
 |---|---|
 | `tests/ui` | Browser tests |
+| `tests/isolated` | Tests that break ParaBank, run separately |
 | `tests/api` | API tests |
 | `pages` | Page objects (one class per page) |
 | `fixtures` | Shared test setup, such as a logged-in or newly registered user |
