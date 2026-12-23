@@ -1,7 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 
 // The Find Transactions page: an account list, several ways to search, and a result table.
-// The page searches by script, without reloading.
 export class FindTransactionsPage {
   readonly page: Page;
   readonly accountSelect: Locator;
@@ -9,6 +8,9 @@ export class FindTransactionsPage {
   readonly findByIdButton: Locator;
   readonly dateInput: Locator;
   readonly findByDateButton: Locator;
+  readonly fromDateInput: Locator;
+  readonly toDateInput: Locator;
+  readonly findByDateRangeButton: Locator;
   readonly amountInput: Locator;
   readonly findByAmountButton: Locator;
   readonly transactionIdError: Locator;
@@ -22,10 +24,12 @@ export class FindTransactionsPage {
     this.page = page;
     this.accountSelect = this.page.locator('#accountId');
     this.transactionIdInput = this.page.locator('#transactionId');
-    // All the search buttons show the same text, so they are found by their ids
     this.findByIdButton = this.page.locator('#findById');
     this.dateInput = this.page.locator('#transactionDate');
     this.findByDateButton = this.page.locator('#findByDate');
+    this.fromDateInput = this.page.locator('#fromDate');
+    this.toDateInput = this.page.locator('#toDate');
+    this.findByDateRangeButton = this.page.locator('#findByDateRange');
     this.amountInput = this.page.locator('#amount');
     this.findByAmountButton = this.page.locator('#findByAmount');
     this.transactionIdError = this.page.locator('#transactionIdError');
@@ -46,6 +50,13 @@ export class FindTransactionsPage {
     await this.accountSelect.selectOption({ label: accountId });
     await this.dateInput.fill(date);
     await this.clickAndWait(this.findByDateButton);
+  }
+
+  async findByDateRange(accountId: string, from: string, to: string): Promise<void> {
+    await this.accountSelect.selectOption({ label: accountId });
+    await this.fromDateInput.fill(from);
+    await this.toDateInput.fill(to);
+    await this.clickAndWait(this.findByDateRangeButton);
   }
 
   async findByAmount(accountId: string, amount: string): Promise<void> {
