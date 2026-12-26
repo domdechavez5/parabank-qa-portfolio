@@ -5,11 +5,9 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './tests',
-  /* The tests that break ParaBank are run only with: npm run test:isolated */
   testIgnore: '**/isolated/**',
 
-  /* One worker: overlapping logins sometimes showed another customer's page
-     (still being investigated), so results are trusted only without overlap. */
+  /* One worker: overlapping logins sometimes showed another customer's page */
   fullyParallel: false,
   workers: 1,
 
@@ -25,8 +23,11 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    /* Browser tests. A project's testIgnore replaces the one above, so both folders are listed. */
+    { name: 'chromium', testIgnore: ['**/api/**', '**/isolated/**'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testIgnore: ['**/api/**', '**/isolated/**'], use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testIgnore: ['**/api/**', '**/isolated/**'], use: { ...devices['Desktop Safari'] } },
+    /* API tests run once */
+    { name: 'api', testMatch: '**/api/**/*.spec.ts' },
   ],
 });
