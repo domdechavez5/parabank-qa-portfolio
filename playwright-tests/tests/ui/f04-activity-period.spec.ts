@@ -23,13 +23,9 @@ test('TC-F04-03: filter Account Activity by activity period', { tag: '@regressio
 
   for (const month of months) {
     await activity.filterByPeriod(month);
-    if (month === transactionMonth) {
-      await expect(activity.rows, month).toHaveCount(1);
-      await expect(activity.noTransactionsMessage, month).toBeHidden();
-    } else {
-      await expect(activity.noTransactionsMessage, month).toBeVisible();
-      await expect(activity.rows, month).toHaveCount(0);
-    }
+    const hasEntry = month === transactionMonth;
+    await expect(activity.rows, month).toHaveCount(Number(hasEntry));
+    await expect(activity.noTransactionsMessage, month).toBeVisible({ visible: !hasEntry });
   }
 
   await activity.filterByPeriod('All');

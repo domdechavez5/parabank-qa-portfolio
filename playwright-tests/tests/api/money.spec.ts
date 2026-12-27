@@ -103,6 +103,7 @@ for (const row of invalid) {
     test.fail(markDefects);
     const { amount, path } = row;
     let params: Record<string, string | number> = { accountId: customer.accountId, amount };
+        // eslint-disable-next-line playwright/no-conditional-in-test -- only transfers need a second account
     if (path === 'transfer') {
       const second = await openSecond(request, customer);
       params = { fromAccountId: customer.accountId, toAccountId: second, amount };

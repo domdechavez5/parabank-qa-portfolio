@@ -129,12 +129,14 @@ test(
     //    chromium still shows the menu, but webkit shows the login panel, so there is nothing to
     //    click there. Where the link exists, it must not open the form.
     const updateLink = menu.menu.getByRole('link', { name: 'Update Contact Info', exact: true });
+        /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- webkit shows no menu after Back, so there is nothing to click there */
     if ((await updateLink.count()) > 0) {
       await updateLink.click();
       await expect(page).toHaveURL(/updateprofile\.htm/);
       await expect(errorPage.heading).toBeVisible();
       await expect(errorPage.panel.locator('table, input, select')).toHaveCount(0);
     }
+        /* eslint-enable playwright/no-conditional-in-test, playwright/no-conditional-expect */
   }
 );
 
