@@ -11,7 +11,8 @@
     "list": "playwright test --list",
     "report": "playwright show-report",
     "test:isolated": "playwright test -c playwright.isolated.config.ts",
-    "test:api": "playwright test --project=api"
+    "test:api": "playwright test --project=api",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +20,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.66.0",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
   }
 }

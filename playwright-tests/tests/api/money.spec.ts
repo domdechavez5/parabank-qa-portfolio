@@ -74,7 +74,7 @@ test('TC-API-13 [PBQ-28]: move money without logging in', tagged('PBQ-28'), asyn
   // The request fixture has no cookies and sends no credentials
   const from = customer.accountId;
   const second = await openSecond(request, customer);
-  const calls = [
+  const calls: { path: string; params: Record<string, string | number>; data?: object }[] = [
     { path: 'transfer', params: { fromAccountId: from, toAccountId: second, amount: 1 } },
     { path: 'deposit', params: { accountId: from, amount: 1 } },
     { path: 'withdraw', params: { accountId: from, amount: 1 } },
