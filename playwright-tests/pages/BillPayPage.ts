@@ -55,7 +55,7 @@ export class BillPayPage {
     payee: Payee,
     amount: string,
     fromAccountId: string,
-    verifyAccountNumber: string = payee.accountNumber
+    verifyAccountNumber: string = payee.accountNumber,
   ): Promise<void> {
     await this.payeeNameInput.fill(payee.name);
     await this.addressInput.fill(payee.address);

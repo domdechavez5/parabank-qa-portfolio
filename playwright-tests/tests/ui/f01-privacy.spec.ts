@@ -34,7 +34,7 @@ test(
     await expect(outcome).toBeVisible();
     await expect(
       findPage.resultRows,
-      "a customer must not see another customer's transaction"
+      "a customer must not see another customer's transaction",
     ).toHaveCount(0);
-  }
+  },
 );

@@ -25,7 +25,7 @@ test(
     expect.soft(list.status(), 'the account list must still be readable').toBe(200);
     const one = await request.get(`${API}/accounts/${c.accountId}`, { headers });
     expect(one.status(), 'the account must still be readable').toBe(200);
-  }
+  },
 );
 
 test(
@@ -38,9 +38,11 @@ test(
     const before = await (await request.get(path, { headers })).text();
 
     const response = await request.post(`${API}/cleanDB`, { headers });
-    expect.soft([401, 403], 'clearing the database should need a login').toContain(response.status());
+    expect
+      .soft([401, 403], 'clearing the database should need a login')
+      .toContain(response.status());
 
     const after = await (await request.get(path, { headers })).text();
     expect(after, "john's accounts must not be lost").toBe(before);
-  }
+  },
 );

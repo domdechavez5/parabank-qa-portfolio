@@ -49,7 +49,7 @@ export class AccountActivityPage {
     await this.monthSelect.selectOption({ label: period });
     const answered = this.page.waitForResponse(
       (response) => response.url().includes(`/month/${period}/`),
-      { timeout: 10000 }
+      { timeout: 10000 },
     );
     await this.goButton.click();
     await answered;

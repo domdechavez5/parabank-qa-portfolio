@@ -77,7 +77,9 @@ for (const protectedPage of protectedPages) {
     //    The error is checked first, so the page is the error page before we check for absence.
     const errorPage = new ErrorPage(page);
     await expect(errorPage.heading).toBeVisible();
-    await expect(errorPage.message).toHaveText('An internal error has occurred and has been logged.');
+    await expect(errorPage.message).toHaveText(
+      'An internal error has occurred and has been logged.',
+    );
     await expect(errorPage.panel.locator('table, input, select')).toHaveCount(0);
     await expect(page.getByText('John Smith')).toHaveCount(0);
   });
@@ -97,7 +99,10 @@ test(
   'TC-F11-02 [PBQ-23]: use the browser Back button after logging out',
   { tag: '@regression', annotation: { type: 'issue', description: 'PBQ-23' } },
   async ({ page, browserName }) => {
-    test.fail(browserName === 'firefox', 'PBQ-23: Back shows the saved Accounts Overview page after logging out');
+    test.fail(
+      browserName === 'firefox',
+      'PBQ-23: Back shows the saved Accounts Overview page after logging out',
+    );
 
     // 1. Log in as john, open Accounts Overview, and click Log Out
     const loginPage = new LoginPage(page);
@@ -121,7 +126,7 @@ test(
     const errorPage = new ErrorPage(page);
     await expect(
       errorPage.heading,
-      'after logging out, the Back button must not show the saved Accounts Overview page'
+      'after logging out, the Back button must not show the saved Accounts Overview page',
     ).toBeVisible();
     await expect(overview.accountLinks).toHaveCount(0);
 
@@ -129,15 +134,15 @@ test(
     //    chromium still shows the menu, but webkit shows the login panel, so there is nothing to
     //    click there. Where the link exists, it must not open the form.
     const updateLink = menu.menu.getByRole('link', { name: 'Update Contact Info', exact: true });
-        /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- webkit shows no menu after Back, so there is nothing to click there */
+    /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- webkit shows no menu after Back, so there is nothing to click there */
     if ((await updateLink.count()) > 0) {
       await updateLink.click();
       await expect(page).toHaveURL(/updateprofile\.htm/);
       await expect(errorPage.heading).toBeVisible();
       await expect(errorPage.panel.locator('table, input, select')).toHaveCount(0);
     }
-        /* eslint-enable playwright/no-conditional-in-test, playwright/no-conditional-expect */
-  }
+    /* eslint-enable playwright/no-conditional-in-test, playwright/no-conditional-expect */
+  },
 );
 
 // Automates manual test case TC-F11-06.
@@ -146,45 +151,55 @@ test(
 // manual case recorded 13566). The fixture leaves that customer logged in, so the test first
 // logs out, then logs in as john, then logs out again, then logs in as the customer.
 // The rule: nothing of the previous user (john) remains anywhere.
-test('TC-F11-06: switch from one user to another after logging out', { tag: '@regression' }, async ({ page, registeredCustomer }) => {
-  const loginPage = new LoginPage(page);
-  const menu = new MainMenu(page);
-  const overview = new AccountsOverviewPage(page);
+test(
+  'TC-F11-06: switch from one user to another after logging out',
+  { tag: '@regression' },
+  async ({ page, registeredCustomer }) => {
+    const loginPage = new LoginPage(page);
+    const menu = new MainMenu(page);
+    const overview = new AccountsOverviewPage(page);
 
-  // 1. Log in as john, open Accounts Overview, and log out
-  await menu.logOut();
-  await expect(loginPage.loginPanel).toBeVisible();
-  await loginPage.login('john', 'demo');
-  await expect(overview.accountLinks).toHaveCount(11);
-  await menu.logOut();
-  await expect(loginPage.loginPanel).toBeVisible();
+    // 1. Log in as john, open Accounts Overview, and log out
+    await menu.logOut();
+    await expect(loginPage.loginPanel).toBeVisible();
+    await loginPage.login('john', 'demo');
+    await expect(overview.accountLinks).toHaveCount(11);
+    await menu.logOut();
+    await expect(loginPage.loginPanel).toBeVisible();
 
-  // 2. Log in as the new customer
-  await loginPage.login(registeredCustomer.username, registeredCustomer.password);
-  await expect(page).toHaveURL(/overview\.htm/);
+    // 2. Log in as the new customer
+    await loginPage.login(registeredCustomer.username, registeredCustomer.password);
+    await expect(page).toHaveURL(/overview\.htm/);
 
-  // 3. The Welcome line shows the new customer's name, not john's
-  await expect(menu.welcomeText).toContainText('Test User');
-  await expect(menu.welcomeText).not.toContainText('John Smith');
+    // 3. The Welcome line shows the new customer's name, not john's
+    await expect(menu.welcomeText).toContainText('Test User');
+    await expect(menu.welcomeText).not.toContainText('John Smith');
 
-  // 4. Accounts Overview lists only the new customer's account, and none of john's.
-  //    The count is checked first, because it waits until the table has been filled.
-  await expect(overview.accountLinks).toHaveCount(1);
-  await expect(overview.accountLinks.first()).toHaveText(registeredCustomer.accountId);
-  await expect(overview.accountRow('13122')).toHaveCount(0);
+    // 4. Accounts Overview lists only the new customer's account, and none of john's.
+    //    The count is checked first, because it waits until the table has been filled.
+    await expect(overview.accountLinks).toHaveCount(1);
+    await expect(overview.accountLinks.first()).toHaveText(registeredCustomer.accountId);
+    await expect(overview.accountRow('13122')).toHaveCount(0);
 
-  // 5. The account lists in Transfer Funds (From and To) and in Bill Pay (From)
-  //    contain only the new customer's account. toHaveText with a list checks the whole
-  //    list of options, and waits until the page has filled it.
-  await menu.openTransferFunds();
-  const transferPage = new TransferFundsPage(page);
-  await expect(transferPage.fromAccountSelect.locator('option')).toHaveText([registeredCustomer.accountId]);
-  await expect(transferPage.toAccountSelect.locator('option')).toHaveText([registeredCustomer.accountId]);
+    // 5. The account lists in Transfer Funds (From and To) and in Bill Pay (From)
+    //    contain only the new customer's account. toHaveText with a list checks the whole
+    //    list of options, and waits until the page has filled it.
+    await menu.openTransferFunds();
+    const transferPage = new TransferFundsPage(page);
+    await expect(transferPage.fromAccountSelect.locator('option')).toHaveText([
+      registeredCustomer.accountId,
+    ]);
+    await expect(transferPage.toAccountSelect.locator('option')).toHaveText([
+      registeredCustomer.accountId,
+    ]);
 
-  await menu.openBillPay();
-  const billPayPage = new BillPayPage(page);
-  await expect(billPayPage.fromAccountSelect.locator('option')).toHaveText([registeredCustomer.accountId]);
+    await menu.openBillPay();
+    const billPayPage = new BillPayPage(page);
+    await expect(billPayPage.fromAccountSelect.locator('option')).toHaveText([
+      registeredCustomer.accountId,
+    ]);
 
-  // 6. Nothing of john's name is on the page
-  await expect(page.getByText('John Smith')).toHaveCount(0);
-});
+    // 6. Nothing of john's name is on the page
+    await expect(page.getByText('John Smith')).toHaveCount(0);
+  },
+);

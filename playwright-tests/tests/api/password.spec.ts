@@ -14,13 +14,21 @@ test(
     const response = await request.post(`${API}/customers/update/${id}`, {
       headers,
       params: {
-        firstName: c.firstName, lastName: c.lastName, street: c.address, city: c.city, state: c.state,
-        zipCode: c.zipCode, phoneNumber: c.phone, ssn: c.ssn, username: c.username, password: 'Changed1',
+        firstName: c.firstName,
+        lastName: c.lastName,
+        street: c.address,
+        city: c.city,
+        state: c.state,
+        zipCode: c.zipCode,
+        phoneNumber: c.phone,
+        ssn: c.ssn,
+        username: c.username,
+        password: 'Changed1',
       },
     });
     expect.soft([401, 403], 'changing a password should need a login').toContain(response.status());
 
     const oldLogin = await request.get(`${API}/login/${c.username}/${c.password}`, { headers });
     expect(oldLogin.status(), 'the old password must still work').toBe(200);
-  }
+  },
 );

@@ -33,24 +33,36 @@ async function expectThatDay(find: FindTransactionsPage, date: string): Promise<
   await expect(find.resultRows.filter({ hasText: '$25.00' })).toHaveCount(1);
 }
 
-test('TC-F07-04: find transactions by a date that has transactions', { tag: '@regression' }, async ({ page, customerWithTwoAccounts }) => {
-  const { accountId, secondAccountId } = customerWithTwoAccounts;
-  const { date, find } = await setup(page, accountId, secondAccountId);
-  await find.findByDate(accountId, date);
-  await expectThatDay(find, date);
-});
+test(
+  'TC-F07-04: find transactions by a date that has transactions',
+  { tag: '@regression' },
+  async ({ page, customerWithTwoAccounts }) => {
+    const { accountId, secondAccountId } = customerWithTwoAccounts;
+    const { date, find } = await setup(page, accountId, secondAccountId);
+    await find.findByDate(accountId, date);
+    await expectThatDay(find, date);
+  },
+);
 
-test('TC-F07-05: find transactions by a date range that includes today', { tag: '@regression' }, async ({ page, customerWithTwoAccounts }) => {
-  const { accountId, secondAccountId } = customerWithTwoAccounts;
-  const { date, find } = await setup(page, accountId, secondAccountId);
-  await find.findByDateRange(accountId, date, date);
-  await expectThatDay(find, date);
-});
+test(
+  'TC-F07-05: find transactions by a date range that includes today',
+  { tag: '@regression' },
+  async ({ page, customerWithTwoAccounts }) => {
+    const { accountId, secondAccountId } = customerWithTwoAccounts;
+    const { date, find } = await setup(page, accountId, secondAccountId);
+    await find.findByDateRange(accountId, date, date);
+    await expectThatDay(find, date);
+  },
+);
 
-test('TC-F07-07: search with a date range whose start is after its end', { tag: '@regression' }, async ({ page, customerWithTwoAccounts }) => {
-  const { accountId, secondAccountId } = customerWithTwoAccounts;
-  const { date, find } = await setup(page, accountId, secondAccountId);
-  await find.findByDateRange(accountId, shiftDate(date, 2), shiftDate(date, -2));
-  await expect(find.resultPanel).toBeVisible();
-  await expect(find.resultRows).toHaveCount(0);
-});
+test(
+  'TC-F07-07: search with a date range whose start is after its end',
+  { tag: '@regression' },
+  async ({ page, customerWithTwoAccounts }) => {
+    const { accountId, secondAccountId } = customerWithTwoAccounts;
+    const { date, find } = await setup(page, accountId, secondAccountId);
+    await find.findByDateRange(accountId, shiftDate(date, 2), shiftDate(date, -2));
+    await expect(find.resultPanel).toBeVisible();
+    await expect(find.resultRows).toHaveCount(0);
+  },
+);

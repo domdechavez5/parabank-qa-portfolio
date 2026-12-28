@@ -17,10 +17,17 @@ const john = {
 
 // id, type, balance
 const accounts: [number, string, number][] = [
-  [12345, 'CHECKING', -2300], [12456, 'CHECKING', 10.45], [12567, 'CHECKING', 100],
-  [12678, 'SAVINGS', -100], [12789, 'CHECKING', 100], [12900, 'CHECKING', 0],
-  [13011, 'CHECKING', 100], [13122, 'CHECKING', 1100], [13233, 'CHECKING', 100],
-  [13344, 'SAVINGS', 1231.1], [54321, 'CHECKING', 1351.12],
+  [12345, 'CHECKING', -2300],
+  [12456, 'CHECKING', 10.45],
+  [12567, 'CHECKING', 100],
+  [12678, 'SAVINGS', -100],
+  [12789, 'CHECKING', 100],
+  [12900, 'CHECKING', 0],
+  [13011, 'CHECKING', 100],
+  [13122, 'CHECKING', 1100],
+  [13233, 'CHECKING', 100],
+  [13344, 'SAVINGS', 1231.1],
+  [54321, 'CHECKING', 1351.12],
 ];
 
 // Sends a GET request that asks for JSON
@@ -38,14 +45,19 @@ test('TC-API-02: get the accounts of john', { tag: '@api' }, async ({ request })
   const response = await get(request, 'customers/12212/accounts');
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual(
-    accounts.map(([id, type, balance]) => ({ id, customerId: 12212, type, balance }))
+    accounts.map(([id, type, balance]) => ({ id, customerId: 12212, type, balance })),
   );
 });
 
 test('TC-API-03: get one account', { tag: '@api' }, async ({ request }) => {
   const response = await get(request, 'accounts/13122');
   expect(response.status()).toBe(200);
-  expect(await response.json()).toEqual({ id: 13122, customerId: 12212, type: 'CHECKING', balance: 1100 });
+  expect(await response.json()).toEqual({
+    id: 13122,
+    customerId: 12212,
+    type: 'CHECKING',
+    balance: 1100,
+  });
 });
 
 test('TC-API-04: get the transactions of an account', { tag: '@api' }, async ({ request }) => {
@@ -78,7 +90,9 @@ test('TC-API-05: get one transaction', { tag: '@api' }, async ({ request, page }
   await loginPage.login('john', 'demo');
   await expect(page).toHaveURL(/overview\.htm/);
   await page.goto('transaction.htm?id=13366');
-  await expect(new TransactionDetailsPage(page).valueOf('Date:')).toHaveText(`${month}-${day}-${date.getFullYear()}`);
+  await expect(new TransactionDetailsPage(page).valueOf('Date:')).toHaveText(
+    `${month}-${day}-${date.getFullYear()}`,
+  );
 });
 
 test("TC-API-06: log in with john's correct credentials", { tag: '@api' }, async ({ request }) => {
@@ -95,7 +109,7 @@ test(
     const response = await get(request, 'login/john/wrong');
     expect(await response.text()).not.toContain('Smith');
     expect(response.status(), 'a failed login should answer 401').toBe(401);
-  }
+  },
 );
 
 const missing = [
@@ -112,7 +126,7 @@ for (const row of missing) {
       const response = await get(request, row.path);
       expect(await response.text()).toContain('#99999');
       expect(response.status(), 'a missing resource should answer 404').toBe(404);
-    }
+    },
   );
 }
 
@@ -126,7 +140,7 @@ test(
       const response = await get(request, path);
       expect([401, 403], `${path} should need a login`).toContain(response.status());
     }
-  }
+  },
 );
 
 test('TC-API-11: ask for a JSON response', { tag: '@api' }, async ({ request }) => {

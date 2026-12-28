@@ -15,10 +15,9 @@ import { AccountsOverviewPage } from '../../pages/AccountsOverviewPage';
 async function expectSiteWorking(page: Page, balances: Record<string, string>): Promise<void> {
   await new MainMenu(page).openAccountsOverview();
   const overview = new AccountsOverviewPage(page);
-  await expect(
-    overview.accountLinks,
-    'the rest of the site must keep working'
-  ).toHaveCount(Object.keys(balances).length);
+  await expect(overview.accountLinks, 'the rest of the site must keep working').toHaveCount(
+    Object.keys(balances).length,
+  );
   for (const [accountId, amount] of Object.entries(balances)) {
     await expect(overview.balanceCell(accountId)).toHaveText(amount);
   }
@@ -43,7 +42,7 @@ test(
     await expect.soft(transferPage.resultPanel, 'the amount must be rejected').toBeHidden();
 
     await expectSiteWorking(page, { [accountId]: '$415.50', [secondAccountId]: '$100.00' });
-  }
+  },
 );
 
 test(
@@ -65,7 +64,7 @@ test(
     await expect.soft(billPay.resultPanel, 'the amount must be rejected').toBeHidden();
 
     await expectSiteWorking(page, { [accountId]: '$515.50' });
-  }
+  },
 );
 
 test(
@@ -83,5 +82,5 @@ test(
     await expect.soft(loanPage.approvedPanel, 'the loan must not be approved').toBeHidden();
 
     await expectSiteWorking(page, { [accountId]: '$515.50' });
-  }
+  },
 );

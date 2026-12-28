@@ -39,7 +39,9 @@ export class ContactUsPage {
 
     // On the page that replaces the form after a successful submission
     this.thankYou = this.panel.getByText('Thank you', { exact: false });
-    this.representativeNote = this.panel.getByText('A Customer Care Representative will be contacting you.');
+    this.representativeNote = this.panel.getByText(
+      'A Customer Care Representative will be contacting you.',
+    );
   }
 
   // Opens the page the way the manual steps do: from the home page, with the "contact" link

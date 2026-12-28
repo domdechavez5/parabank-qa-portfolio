@@ -73,7 +73,7 @@ export class LookupPage {
   // something is ABSENT would otherwise be able to pass on the old page, before the answer arrives.
   async submit(): Promise<void> {
     const answered = this.page.waitForResponse(
-      (response) => response.url().includes('lookup.htm') && response.request().method() === 'POST'
+      (response) => response.url().includes('lookup.htm') && response.request().method() === 'POST',
     );
     await this.findButton.click();
     await answered;

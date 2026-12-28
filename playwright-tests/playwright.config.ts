@@ -24,9 +24,21 @@ export default defineConfig({
 
   projects: [
     /* Browser tests. A project's testIgnore replaces the one above, so both folders are listed. */
-    { name: 'chromium', testIgnore: ['**/api/**', '**/isolated/**'], use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', testIgnore: ['**/api/**', '**/isolated/**'], use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', testIgnore: ['**/api/**', '**/isolated/**'], use: { ...devices['Desktop Safari'] } },
+    {
+      name: 'chromium',
+      testIgnore: ['**/api/**', '**/isolated/**'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      testIgnore: ['**/api/**', '**/isolated/**'],
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testIgnore: ['**/api/**', '**/isolated/**'],
+      use: { ...devices['Desktop Safari'] },
+    },
     /* API tests run once */
     { name: 'api', testMatch: '**/api/**/*.spec.ts' },
   ],
