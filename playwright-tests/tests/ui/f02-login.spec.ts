@@ -45,19 +45,23 @@ test('TC-F02-02: log in with a wrong password', { tag: '@regression' }, async ({
 
 // Automates manual test case TC-F02-03.
 // Reads only: a failed login changes nothing.
-test('TC-F02-03: log in with empty username and password', { tag: '@regression' }, async ({ page }) => {
-  // 1. Open the home page, leave both fields empty and click Log In
-  const loginPage = new LoginPage(page);
-  await loginPage.open();
-  await loginPage.login('', '');
+test(
+  'TC-F02-03: log in with empty username and password',
+  { tag: '@regression' },
+  async ({ page }) => {
+    // 1. Open the home page, leave both fields empty and click Log In
+    const loginPage = new LoginPage(page);
+    await loginPage.open();
+    await loginPage.login('', '');
 
-  // 2. Expected: an error with the message recorded when the manual case was executed
-  const errorPage = new ErrorPage(page);
-  await expect(errorPage.heading).toBeVisible();
-  await expect(errorPage.message).toHaveText('Please enter a username and password.');
+    // 2. Expected: an error with the message recorded when the manual case was executed
+    const errorPage = new ErrorPage(page);
+    await expect(errorPage.heading).toBeVisible();
+    await expect(errorPage.message).toHaveText('Please enter a username and password.');
 
-  // 3. The user stays logged out
-  await expect(loginPage.loginPanel).toBeVisible();
-  await expect(new MainMenu(page).logOutLink).toHaveCount(0);
-  await expect(page.locator('#accountTable')).toHaveCount(0);
-});
+    // 3. The user stays logged out
+    await expect(loginPage.loginPanel).toBeVisible();
+    await expect(new MainMenu(page).logOutLink).toHaveCount(0);
+    await expect(page.locator('#accountTable')).toHaveCount(0);
+  },
+);

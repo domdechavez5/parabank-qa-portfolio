@@ -11,7 +11,12 @@ import { AccountActivityPage } from '../../pages/AccountActivityPage';
 // LIMIT of the expected failures: they wait for the result or error panel. If a fix shows its
 // message another way, they would keep failing as expected, so check by hand when a fix is reported.
 
-async function applyForLoan(page: Page, amount: string, downPayment: string, fromId: string): Promise<RequestLoanPage> {
+async function applyForLoan(
+  page: Page,
+  amount: string,
+  downPayment: string,
+  fromId: string,
+): Promise<RequestLoanPage> {
   await new MainMenu(page).openItem('Request Loan');
   const loanPage = new RequestLoanPage(page);
   await loanPage.apply(amount, downPayment, fromId);
@@ -26,8 +31,18 @@ async function approvedAccountId(loanPage: RequestLoanPage): Promise<string> {
 }
 
 const approvedLoans = [
-  { id: 'TC-F09-01', title: 'request a loan with a normal amount and down payment', downPayment: '100.00', fromAfter: '$415.50' },
-  { id: 'TC-F09-05', title: 'use a down payment equal to the From account balance', downPayment: '515.50', fromAfter: '$0.00' },
+  {
+    id: 'TC-F09-01',
+    title: 'request a loan with a normal amount and down payment',
+    downPayment: '100.00',
+    fromAfter: '$415.50',
+  },
+  {
+    id: 'TC-F09-05',
+    title: 'use a down payment equal to the From account balance',
+    downPayment: '515.50',
+    fromAfter: '$0.00',
+  },
 ];
 
 for (const row of approvedLoans) {
@@ -44,23 +59,47 @@ for (const row of approvedLoans) {
   });
 }
 
-test('TC-F09-07: request a loan with a negative loan amount', { tag: '@regression' }, async ({ page, registeredCustomer }) => {
-  const { accountId } = registeredCustomer;
-  const loanPage = await applyForLoan(page, '-500.00', '100.00', accountId);
-  await expect(loanPage.status).toHaveText('Denied');
-  await expect(loanPage.deniedMessage).toHaveText('We cannot grant a loan in that amount with your available funds.');
+test(
+  'TC-F09-07: request a loan with a negative loan amount',
+  { tag: '@regression' },
+  async ({ page, registeredCustomer }) => {
+    const { accountId } = registeredCustomer;
+    const loanPage = await applyForLoan(page, '-500.00', '100.00', accountId);
+    await expect(loanPage.status).toHaveText('Denied');
+    await expect(loanPage.deniedMessage).toHaveText(
+      'We cannot grant a loan in that amount with your available funds.',
+    );
 
-  await new MainMenu(page).openAccountsOverview();
-  const overview = new AccountsOverviewPage(page);
-  await expect(overview.accountLinks).toHaveCount(1);
-  await expect(overview.balanceCell(accountId)).toHaveText('$515.50');
-});
+    await new MainMenu(page).openAccountsOverview();
+    const overview = new AccountsOverviewPage(page);
+    await expect(overview.accountLinks).toHaveCount(1);
+    await expect(overview.balanceCell(accountId)).toHaveText('$515.50');
+  },
+);
 
 // Approved today, but should not be. 415.51 is one cent above the From account, and below the total.
 const wronglyApproved = [
-  { id: 'TC-F09-04', defect: 'PBQ-13', title: 'use a down payment one cent above the From account balance', amount: '500.00', downPayment: '415.51' },
-  { id: 'TC-F09-08', defect: 'PBQ-14', title: 'use a negative down payment', amount: '500.00', downPayment: '-100.00' },
-  { id: 'TC-F09-10', defect: 'PBQ-17', title: 'use a down payment larger than the loan amount', amount: '50.00', downPayment: '100.00' },
+  {
+    id: 'TC-F09-04',
+    defect: 'PBQ-13',
+    title: 'use a down payment one cent above the From account balance',
+    amount: '500.00',
+    downPayment: '415.51',
+  },
+  {
+    id: 'TC-F09-08',
+    defect: 'PBQ-14',
+    title: 'use a negative down payment',
+    amount: '500.00',
+    downPayment: '-100.00',
+  },
+  {
+    id: 'TC-F09-10',
+    defect: 'PBQ-17',
+    title: 'use a down payment larger than the loan amount',
+    amount: '50.00',
+    downPayment: '100.00',
+  },
 ];
 
 for (const row of wronglyApproved) {
@@ -72,7 +111,10 @@ for (const row of wronglyApproved) {
       const { accountId, secondAccountId } = customerWithTwoAccounts;
       const loanPage = await applyForLoan(page, row.amount, row.downPayment, accountId);
 
-      const outcome = loanPage.resultPanel.or(loanPage.errorPanel).filter({ visible: true }).first();
+      const outcome = loanPage.resultPanel
+        .or(loanPage.errorPanel)
+        .filter({ visible: true })
+        .first();
       await expect(outcome).toBeVisible();
       await expect(loanPage.approvedPanel, 'the loan must not be approved').toBeHidden();
 
@@ -81,7 +123,7 @@ for (const row of wronglyApproved) {
       await expect(overview.accountLinks).toHaveCount(2);
       await expect(overview.balanceCell(accountId)).toHaveText('$415.50');
       await expect(overview.balanceCell(secondAccountId)).toHaveText('$100.00');
-    }
+    },
   );
 }
 
@@ -101,15 +143,21 @@ for (const row of badAmounts) {
       const { accountId } = registeredCustomer;
       const loanPage = await applyForLoan(page, row.amount, '100.00', accountId);
 
-      const outcome = loanPage.resultPanel.or(loanPage.errorPanel).filter({ visible: true }).first();
+      const outcome = loanPage.resultPanel
+        .or(loanPage.errorPanel)
+        .filter({ visible: true })
+        .first();
       await expect(outcome).toBeVisible();
-      await expect(loanPage.errorPanel, 'a clear message should appear, not the generic internal error').toBeHidden();
+      await expect(
+        loanPage.errorPanel,
+        'a clear message should appear, not the generic internal error',
+      ).toBeHidden();
 
       await new MainMenu(page).openAccountsOverview();
       const overview = new AccountsOverviewPage(page);
       await expect(overview.accountLinks).toHaveCount(1);
       await expect(overview.balanceCell(accountId)).toHaveText('$515.50');
-    }
+    },
   );
 }
 
@@ -129,14 +177,16 @@ test(
     // The down payment is recorded on the From account (this part works today)
     await menu.openAccountsOverview();
     await overview.openAccount(accountId);
-    await expect(activity.rowWithDebit('$100.00')).toContainText(`Down Payment for Loan # ${loanId}`);
+    await expect(activity.rowWithDebit('$100.00')).toContainText(
+      `Down Payment for Loan # ${loanId}`,
+    );
 
     // The loan account should show the 500.00 (its history is empty today)
     await menu.openAccountsOverview();
     await overview.openAccount(loanId);
     await expect(
       activity.rows.filter({ hasText: '$500.00' }),
-      'the loan account history should show the 500.00'
+      'the loan account history should show the 500.00',
     ).toHaveCount(1);
-  }
+  },
 );

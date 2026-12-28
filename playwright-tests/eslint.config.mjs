@@ -23,9 +23,18 @@ export default tseslint.config(
     rules: {
       ...playwright.configs['flat/recommended'].rules,
       // Our helper functions that contain the checks
-      'playwright/expect-expect': ['warn', {
-        assertFunctionNames: ['expectRejected', 'expectThatDay', 'expectBalance', 'expectSiteWorking', 'expectFormValues'],
-      }],
+      'playwright/expect-expect': [
+        'warn',
+        {
+          assertFunctionNames: [
+            'expectRejected',
+            'expectThatDay',
+            'expectBalance',
+            'expectSiteWorking',
+            'expectFormValues',
+          ],
+        },
+      ],
       // test.skip with a condition is fine (the cleanDB safety guard)
       'playwright/no-skipped-test': ['warn', { allowConditional: true }],
     },

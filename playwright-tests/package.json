@@ -13,7 +13,9 @@
     "test:isolated": "playwright test -c playwright.isolated.config.ts",
     "test:api": "playwright test --project=api",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -25,6 +27,7 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-plugin-playwright": "^2.12.3",
+    "prettier": "3.10.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0"
   }

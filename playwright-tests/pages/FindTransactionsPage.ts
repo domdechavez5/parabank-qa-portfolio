@@ -69,7 +69,7 @@ export class FindTransactionsPage {
   private async clickAndWait(button: Locator): Promise<void> {
     const answered = this.page.waitForResponse(
       (response) => response.url().includes('services_proxy'),
-      { timeout: 10000 }
+      { timeout: 10000 },
     );
     await button.click();
     await answered;
