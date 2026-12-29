@@ -1,8 +1,8 @@
 # ParaBank Playwright Automation Plan
 
-Last updated: December 22, 2026
+Last updated: December 29, 2026
 
-Status: draft for review
+Status: all planned tests are automated
 
 ## 1. Purpose and scope
 
@@ -46,7 +46,7 @@ Expected results follow the manual Status: Pass means a normal test, Fail means 
 | 4 | U | @regression | TC-F09-01, TC-F09-04, TC-F09-05, TC-F09-07, TC-F09-08, TC-F09-09, TC-F09-10, TC-F09-11, TC-F09-12, TC-F09-14 | Request Loan. The loan result checks the new account and the From account only, because how a loan counts in the total is an open question |
 | 4 | U | @regression | TC-F07-01, TC-F07-02, TC-F07-03, TC-F07-06, TC-F07-08, TC-F07-09, TC-F07-10, TC-F07-11, TC-F07-12, TC-F07-13 | Find Transactions without relative dates |
 | 5 | X | @isolated | TC-F05-07, TC-F06-11, TC-F09-13 | More than two decimals breaks the site until restart. Run last, then restart ParaBank. An observation suggests only the affected customer is hit. They stay isolated, with their own command: npm run test:isolated |
-| 6 | U | @regression | TC-F04-03, TC-F07-04, TC-F07-05, TC-F07-07 | Need dates worked out at run time (a date helper, and a decision about time zones) |
+| 6 | U | @regression | TC-F04-03, TC-F07-04, TC-F07-05, TC-F07-07 | Dates are read from the transaction's own row. The browser and ParaBank run on the same computer, so no time zone is pinned |
 
 ### Browser cases not automated
 
@@ -76,7 +76,7 @@ API tests do not need a browser, so they run in their own Playwright project, on
 
 | Wave | Group | Tag | Test cases | Notes |
 |---|---|---|---|---|
-| A1 | R | @api | TC-API-01, TC-API-02, TC-API-03, TC-API-04, TC-API-05, TC-API-06, TC-API-07, TC-API-08, TC-API-09, TC-API-10, TC-API-11 | Read-only calls with no login. The date case compares UTC with the page's local time |
+| A1 | R | @api | TC-API-01, TC-API-02, TC-API-03, TC-API-04, TC-API-05, TC-API-06, TC-API-07, TC-API-08, TC-API-09, TC-API-10, TC-API-11 | Read-only calls with no login. The date case converts the API's milliseconds to local time and compares it with the page |
 | A2 | U | @api | TC-API-12, TC-API-13, TC-API-14, TC-API-15, TC-API-16, TC-API-17, TC-API-18, TC-API-19, TC-API-20, TC-API-21, TC-API-22, TC-API-23, TC-API-24, TC-API-25, TC-API-26, TC-API-27, TC-API-28 | Calls that move money or change data, on a new customer's accounts, never john's. The no-login money case sends several calls |
 | A3 | U | @api | TC-API-29 | Changes a password with no login. Only ever on a new customer |
 | A4 | X | @isolated | TC-API-30, TC-API-31 | One clears the whole database, the other breaks account reading for the customer it hits. Run last, then restart ParaBank |
@@ -92,8 +92,8 @@ API tests do not need a browser, so they run in their own Playwright project, on
 
 ## 5. Open questions
 
-1. How does an API test get its own customer? It is not known whether the REST API can create one, so it may need a registration through the browser first.
-2. Which customer data can be created through the API instead of the browser? Setup through the API is faster and more isolated, but it has not been checked.
+1. How does an API test get its own customer? Answered: a fixture registers it through the browser, and the login call returns its ID. Whether the REST API can create a customer was not checked.
+2. Which data can be created through the API instead of the browser? API tests create accounts and withdrawals through the API. Browser tests still set up through the browser.
 3. Do all three browsers run the whole suite, or only the smoke tests in two of them? To be decided when the pipeline is built.
 4. What is behind the overlapping-login lead, and does it also depend on the browser? Until then, one worker.
 5. Does the more-than-two-decimals failure affect only the customer whose account got the amount? Observed once: the smoke tests (john and new customers) all passed right after the three isolated tests, without a restart. Not checked for every page or for the API.
@@ -107,3 +107,4 @@ API tests do not need a browser, so they run in their own Playwright project, on
 | December 17, 2026 | SQL checks changed from out of scope to out of scope for now, and open question 6 added |
 | December 20, 2026 | The Back-button case now runs in all three projects instead of firefox only. In an observation run, Playwright's firefox showed the saved Accounts Overview with the accounts (the known defect), chromium showed the error page but still the customer's name and the menu, and webkit showed the login panel. Only firefox is marked as an expected failure |
 | December 22, 2026 | The isolated tests got their own folder and command, and open question 5 has a first observation |
+| December 29, 2026 | All planned tests automated. Added a type check, linter and formatter. Open questions 1 and 2 answered |
