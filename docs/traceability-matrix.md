@@ -1,8 +1,8 @@
 # ParaBank Traceability Matrix
 
-Last updated: December 14, 2026
+Last updated: December 30, 2026
 
-ParaBank has no requirements document, so traceability runs from the features in the feature inventory (browser), the REST API areas and the database checks to the test cases to the defects, and from the risks in the test plan to the defects. The browser test cases are in `test-cases/parabank-test-cases.csv`, the API test cases in `test-cases/parabank-api-test-cases.csv`, the database checks in `reports/sql-data-validation.md` (queries in `sql/reconciliation.sql`), and the defect reports in the `bugs` folder.
+ParaBank has no requirements document, so traceability runs from the features in the feature inventory (browser), the REST API areas and the database checks to the test cases to the defects, from the automated tests back to the test cases, and from the risks in the test plan to the defects. The browser test cases are in `test-cases/parabank-test-cases.csv`, the API test cases in `test-cases/parabank-api-test-cases.csv`, the database checks in `reports/sql-data-validation.md` (queries in `sql/reconciliation.sql`), and the defect reports in the `bugs` folder.
 
 ## 1. Summary
 
@@ -13,7 +13,10 @@ ParaBank has no requirements document, so traceability runs from the features in
 - An automated Postman collection of 15 read-only checks (`api-tests/postman`): 12 pass and 3 fail on purpose, because the failing checks describe defects PBQ-26 and PBQ-27.
 - Defect reports: 33 (PBQ-3 to PBQ-35): 15 Critical, 5 Major, 13 Minor.
 - Every failed test case and database check is linked to a defect.
-- Browser testing used Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0. Firefox 162.0 was installed on December 10, after the browser testing was finished. API testing used Postman and curl; SQL checks used HyperSQL's Database Manager.
+- Automated tests (Playwright, `playwright-tests`): 130 of the 136 test cases are automated, 99 of the 105 browser cases and 31 of the 31 API cases (section 8).
+- 58 automated tests are marked as expected failures because of known defects: 37 browser and 21 API.
+- Last recorded results: `npm test` 317 passed and `npm run test:isolated` 11 passed. A passed expected failure means the defect is still there.
+- Browser testing used Mozilla Firefox 153.0.1 (October 20-22), 158.0.1 (October 23 to November 30) and 161.0 (from November 30). Most cases ran on 158.0.1; the Log Out, Accounts Overview, Contact Us and Home links cases ran on 161.0. Firefox 162.0 was installed on December 10, after the browser testing was finished. API testing used Postman and curl; SQL checks used HyperSQL's Database Manager. The automated tests use Playwright 1.66.0 with its own Chromium, Firefox and WebKit builds, not the Firefox installed on the computer.
 
 ## 2. Browser features, test cases and defects
 
@@ -126,6 +129,12 @@ F-12 was added after exploratory testing, because the feature was missing from t
 
 R-09 to R-13 were not in the first version of the test plan. They were found during exploratory, API and SQL testing and will be added to the plan.
 
+Observations from the automated tests (not filed as defects):
+
+- R-04: the three browser decimals tests were followed by the 24 smoke test runs without a restart, and all passed. This suggests only the affected customer is hit. It was observed once and not checked on every page.
+- R-07, overlapping logins (lead EO-22): with 6 tests running at the same time, a login sometimes showed another test customer's page (9 of 203 runs in Chromium and Firefox; 0 of 30 with one worker, too few to rule it out). It has not been reproduced without Playwright, so the tests run with one worker.
+- R-07, Back after logout: Playwright's Firefox showed the saved accounts (the PBQ-23 behavior), WebKit showed the login panel, and Chromium showed the error page but still the customer's name and the menu (lead EO-23). PBQ-23 has not been repeated by hand on Firefox 162.0.
+
 ## 7. Not covered by test cases
 
 - Admin Page settings: tested only at default values, by design (see the test plan).
@@ -133,4 +142,47 @@ R-09 to R-13 were not in the first version of the test plan. They were found dur
 - REST calls not tested: `initializeDB`, `setParameter`, the JMS start and stop calls, the position calls (buy, sell), and customers other than 12212.
 - Database: the positions, stock, company and news tables, whether the default database login can change data, and whether the database port is reachable from another computer.
 - About Us, Site Map, Products and Locations: static or external pages.
-- Not tested: a lockout after repeated failed logins, browsers other than Firefox, whether Contact Us messages are stored or sent, performance, and the Loan Provider, Loan Processor, and Threshold settings on the Admin Page.
+- Not tested: a lockout after repeated failed logins, manual testing in browsers other than Firefox (only the automated browser tests also ran in Chromium and WebKit), whether Contact Us messages are stored or sent, performance, and the Loan Provider, Loan Processor, and Threshold settings on the Admin Page.
+
+## 8. Automated tests
+
+Every automated test title starts with the ID of the manual test case it automates, so a test case can be searched for in the code. Known defects also carry their number in the title, for example `[PBQ-3]`. Paths are inside `playwright-tests/tests`. Browser tests run once in each of the three browsers, and API tests run once.
+
+| Spec file | Test cases | Runs | Expected failures | TC IDs | Defects |
+|---|---|---|---|---|---|
+| `api/money.spec.ts` | 17 | 17 | 14 | TC-API-12 to 28 | PBQ-28, PBQ-31, PBQ-33 |
+| `api/password.spec.ts` | 1 | 1 | 1 | TC-API-29 | PBQ-29 |
+| `api/read-only.spec.ts` | 11 | 11 | 4 | TC-API-01 to 11 | PBQ-26, PBQ-27 |
+| `isolated/api/destructive.spec.ts` | 2 | 2 | 2 | TC-API-30, 31 | PBQ-30, PBQ-32 |
+| `isolated/decimals.spec.ts` | 3 | 9 | 3 | TC-F05-07, TC-F06-11, TC-F09-13 | PBQ-5, PBQ-11, PBQ-15 |
+| `ui/f01-privacy.spec.ts` | 1 | 3 | 1 | TC-F01-10 | PBQ-20 |
+| `ui/f01-register.spec.ts` | 9 | 27 | 3 | TC-F01-01 to 09 | PBQ-21 |
+| `ui/f02-login.spec.ts` | 3 | 9 | 0 | TC-F02-01 to 03 | none |
+| `ui/f03-open-account.spec.ts` | 8 | 24 | 2 | TC-F03-01 to 05, 07 to 09 | PBQ-12 |
+| `ui/f04-accounts-overview.spec.ts` | 6 | 18 | 1 | TC-F04-01, 02, 04 to 07 | PBQ-25 |
+| `ui/f04-activity-period.spec.ts` | 1 | 3 | 0 | TC-F04-03 | none |
+| `ui/f05-transfer-funds.spec.ts` | 10 | 30 | 6 | TC-F05-01 to 06, 08 to 11 | PBQ-3, PBQ-4, PBQ-6, PBQ-7 |
+| `ui/f06-bill-pay.spec.ts` | 11 | 33 | 3 | TC-F06-01 to 10, 12 | PBQ-8, PBQ-9, PBQ-10 |
+| `ui/f07-find-by-date.spec.ts` | 3 | 9 | 0 | TC-F07-04, 05, 07 | none |
+| `ui/f07-find-transactions.spec.ts` | 10 | 30 | 1 | TC-F07-01 to 03, 06, 08 to 13 | PBQ-19 |
+| `ui/f08-update-contact.spec.ts` | 5 | 15 | 2 | TC-F08-01 to 05 | PBQ-21 |
+| `ui/f09-request-loan.spec.ts` | 10 | 30 | 7 | TC-F09-01, 04, 05, 07 to 12, 14 | PBQ-13, PBQ-14, PBQ-16, PBQ-17, PBQ-18 |
+| `ui/f10-contact-us.spec.ts` | 5 | 15 | 2 | TC-F10-01 to 05 | PBQ-24 |
+| `ui/f11-logout.spec.ts` | 6 | 18 | 1 | TC-F11-01 to 06 | PBQ-23 |
+| `ui/f12-forgot-login.spec.ts` | 8 | 24 | 5 | TC-F12-01 to 08 | PBQ-22 |
+| **Total: 20 files** | **130** | **328** | **58** | | **31 defects** |
+
+- `npm test` makes 317 of the runs. The 11 runs under `isolated/` break or wipe data, so they run with `npm run test:isolated`, followed by a restart of ParaBank.
+- TC-F11-02 (PBQ-23) is an expected failure in Firefox only. In Chromium and WebKit it runs as a normal test.
+- Each expected failure was first run without the marker and failed on its own defect. The marker itself accepts any failure.
+- PBQ-34 and PBQ-35 are database findings with no automated test, and the SQL checks (DB-01 to DB-09) are not automated.
+
+Test cases not automated (reasons in `docs/automation-plan.md`):
+
+| Test case | Reason |
+|---|---|
+| TC-F03-06 | Needs a funding account with a negative balance, which a new customer cannot get without relying on another defect |
+| TC-F09-02, TC-F09-03 | The intended loan limit is unknown |
+| TC-F09-06 | The intended rule for a zero down payment is unknown |
+| TC-F10-06 | The page does not show the message back, so there is nothing to check |
+| TC-P01-01 | The links open technical service descriptions, of low value as a browser test |
