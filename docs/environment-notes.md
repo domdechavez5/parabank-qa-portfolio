@@ -1,6 +1,6 @@
 # Test Environment Notes
 
-Last updated: December 2, 2026
+Last updated: December 30, 2026
 
 ## 1. Environment
 
@@ -11,9 +11,12 @@ Last updated: December 2, 2026
 | Maven | 3.10.0 |
 | Application | ParaBank (parasoft/parabank on GitHub, master branch), run locally |
 | URL | http://localhost:8080/parabank |
-| Browser | Mozilla Firefox (64-bit): 153.0.1 when testing started, 158.0.1 from October 23, 161.0 from November 30 (see the version table below) |
+| Browser | Mozilla Firefox (64-bit): 153.0.1 when testing started, 158.0.1 from October 23, 161.0 from November 30, and 162.0 installed December 10 (see the version table below) |
 | Admin settings | Defaults (Init. Balance 515.50, Min. Balance 100.00, Loan Provider: Web Service, Loan Processor: Available Funds, Threshold 20%). Never changed |
 | Start command | `mvn -DskipTests clean package cargo:run` |
+| Database | HyperSQL 2.7.4, started with ParaBank, port 9001 |
+| API tools | Postman and curl (`curl.exe` in PowerShell) |
+| Automation tools | Node.js 26.15.0, npm 12.2.3, Playwright 1.66.0 with its own Chromium, Firefox and WebKit builds |
 | Date set up | October 20, 2026 |
 
 **Firefox versions used** (from About Firefox, update history)
@@ -23,8 +26,9 @@ Last updated: December 2, 2026
 | 153.0.1 | before testing started | October 20-22: setup, exploring, the feature inventory and the first test plan |
 | 158.0.1 (20261019185856) | October 23, 2026 | October 23 to November 30: most test cases (all features except those below) and their defect reproductions up to PBQ-22 |
 | 161.0 (20261118180411) | November 30, 2026 | From November 30: Log Out, Accounts Overview, Contact Us and Home links cases, and the root cause investigation |
+| 162.0 | December 10, 2026 | Installed after the manual browser testing was finished; no test case results come from it |
 
-The Back-button finding (PBQ-23) was observed on 161.0 only. No other defect is known to depend on the browser.
+In manual testing, the Back-button finding (PBQ-23) was observed on 161.0 only. In the automated tests, Playwright's Firefox showed it too, but Chromium and WebKit did not show the accounts. No other defect is known to depend on the browser.
 
 ## 2. Starting, stopping, and resetting
 
@@ -55,6 +59,8 @@ The Back-button finding (PBQ-23) was observed on 161.0 only. No other defect is 
 | Transaction IDs | The first new transaction after a restart gets ID 14476 (and its credit side 14587 for a transfer), every time |
 | Dates of seeded entries | Set relative to the day ParaBank starts, so they move from run to run (10 to 11 days before the start day for account 13122, 15 days for account 12900). Record dates at execution time; do not rely on them |
 | The Welcome panel | Shows the name from the last login (it does not update after Update Contact Info until the next login) |
+| Number steps | New account, transaction and customer numbers go up in steps of 111 (see the SEQUENCE table in the database) |
+| New customer's ID | The first customer registered after a restart gets 12434 |
 
 ## 5. Baseline data: customer john (present after every start)
 
@@ -130,18 +136,57 @@ The overview total stayed at 1692.67 after the transfer.
 
 | ID | Observation | Notes |
 |---|---|---|
-| OBS-01 | The console log prints a customer's username, password and SSN in plain text on login. | Fake demo data, but in a real banking application this would be a serious security issue. It is consistent with the plain-text password shown by "Forgot login info?" (PBQ-22), which suggests passwords can be read back |
+| OBS-01 | The console log prints a customer's username, password and SSN in plain text on login. | Fake demo data, but in a real banking application this would be a serious security issue. It is consistent with the plain-text password shown by "Forgot login info?" (PBQ-22), which suggests passwords can be read back. Database testing confirmed that passwords and SSNs are stored as plain text (PBQ-35) |
 | OBS-02 | Seeded accounts 12345 and 12678 have negative balances with $0.00 available. | Intended behavior unknown; recorded as an open question in the test plan, not as a defect |
 | OBS-03 | The console log label reads "cutomer=" instead of "customer=". | Cosmetic, server-side only. Very low priority |
-| OBS-04 | After the more-than-two-decimals failure, only a restart brings the site back. | Logging out does not recover it; see `reports/root-cause-case-study.md` |
+| OBS-04 | After the more-than-two-decimals failure, only a restart brings the site back. | Logging out does not recover it; see `reports/root-cause-case-study.md`. One later run suggests only the affected customer is hit: the smoke tests passed right after the isolated tests without a restart (observed once) |
 
 ## 11. Implications for testing
 
 - Each test session starts from a known baseline, created by restarting the application.
 - Read-only checks can use john, since his data is identical every start.
 - Tests that change data should use a freshly registered user or restart afterwards.
-- Tests are not repeatable across sessions unless setup is repeated; automated tests must create their own user and accounts in a setup step.
+- Tests are not repeatable across sessions unless setup is repeated. Automated tests that change data register their own customer and accounts in a setup step.
 - Dates in the seeded history change from run to run, so tests and automated checks must not hard-code them.
 - Account numbers and transaction IDs repeat, which makes expected values predictable (for example, the first new account after a restart is 13566).
 - The seeded negative-balance accounts are useful for overdraft checks, and 12456 (10.45, no history) is useful for "insufficient funds" checks.
-- The decimals failure (PBQ-5, PBQ-11, PBQ-15) breaks the session, so cases that trigger it must be run last in a session, followed by a restart.
+- The decimals failure (PBQ-5, PBQ-11, PBQ-15) breaks pages for the session, so cases that trigger it are run last, followed by a restart.
+
+## 12. Database access
+
+| Item | Value |
+|---|---|
+| URL | `jdbc:hsqldb:hsql://localhost/parabank` |
+| User and password | `sa`, empty password (the default, see PBQ-34) |
+| Driver | `org.hsqldb.jdbcDriver` |
+| Type in Database Manager | HSQL Database Engine Server |
+
+Start the client while ParaBank is running:
+
+`java -cp "$env:USERPROFILE\.m2\repository\org\hsqldb\hsqldb\2.7.4\hsqldb-2.7.4.jar" org.hsqldb.util.DatabaseManagerSwing`
+
+- Only SELECT queries were run. The queries are in `sql/reconciliation.sql`.
+- Codes: account type 0 is checking, 1 savings, 2 loan. Transaction type 0 is credit, 1 debit.
+- Amounts are stored as DECIMAL(19,4).
+
+## 13. REST API notes
+
+- Base address: `http://localhost:8080/parabank/services/bank`. No authentication is needed (see PBQ-26 and PBQ-28).
+- Answers are XML by default. Send `Accept: application/json` for JSON, where dates are epoch milliseconds.
+- Errors return status 400.
+- In PowerShell, type `curl.exe`, because `curl` can mean a different command.
+- The read-only Postman collection is in `api-tests/postman`.
+
+## 14. Running the automated tests
+
+Start ParaBank first, then run these in the `playwright-tests` folder. For a first-time setup, run `npm install` and `npx playwright install`.
+
+| Command | What it runs | Restart ParaBank afterwards? |
+|---|---|---|
+| `npm test` | The main suite | Not required. Restart to get the baseline back before manual testing |
+| `npm run test:smoke` | The critical paths | Same |
+| `npm run test:api` | The API tests in the main suite | Same |
+| `npm run test:isolated` | Tests that break pages or clear the database | Yes, always |
+| `npm run report` | Opens the last HTML report | No |
+
+More details are in `playwright-tests/README.md`.
