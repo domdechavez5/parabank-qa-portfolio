@@ -127,7 +127,7 @@ F-12 was added after exploratory testing, because the feature was missing from t
 | R-12 | Found during API testing: the REST API does not validate input | PBQ-31, PBQ-32, PBQ-33 |
 | R-13 | Found during SQL testing: the database is reachable with the default login and stores credentials as plain text | PBQ-34, PBQ-35 |
 
-R-09 to R-13 were not in the first version of the test plan. They were found during exploratory, API and SQL testing and will be added to the plan.
+R-09 to R-13 were not in the first version of the test plan. They were found during exploratory, API and SQL testing and were added to the plan later.
 
 Observations from the automated tests (not filed as defects):
 
