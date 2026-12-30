@@ -1,7 +1,7 @@
 # ParaBank Test Summary Report
 
-Date: December 14, 2026
-Phases: manual testing in the browser (functional, integration and exploratory), testing of the REST API (Postman and curl), and checks of the application's database (SQL)
+Date: December 30, 2026
+Phases: manual testing in the browser (functional, integration and exploratory), testing of the REST API (Postman and curl), checks of the application's database (SQL), and automated browser and API tests (Playwright)
 
 ## 1. Recommendation
 
@@ -13,9 +13,9 @@ Reasons:
 - **Money can be created.** A negative amount in Bill Pay (PBQ-8), a negative down payment in Request Loan (PBQ-14), and negative amounts through the API (PBQ-31) add money to an account. A negative transfer moves money in the opposite direction (PBQ-3).
 - **Accounts can be taken over in the browser too.** "Forgot login info?" shows the customer's password in plain text and logs the user in, and appears to need only a matching SSN (PBQ-22).
 - **Customers can read each other's data.** Any logged-in customer can open another customer's transactions by entering a transaction ID (PBQ-20).
-- **One input can break the site.** An amount with a non-zero digit in the third or fourth decimal place, entered in Transfer Funds, Bill Pay, Request Loan or the API, makes most pages show an internal error until the application is restarted (PBQ-5, PBQ-11, PBQ-15, PBQ-32). The cause was confirmed by reading the stored values in the database.
+- **One input can break the site.** An amount with a non-zero digit in the third or fourth decimal place, entered in Transfer Funds, Bill Pay, Request Loan or the API, makes most pages show an internal error until the application is restarted (PBQ-5, PBQ-11, PBQ-15, PBQ-32). The cause was confirmed by reading the stored values in the database. One later run suggests that only the affected customer is hit (section 8).
 
-15 Critical defects are open. Re-evaluate after all Critical and Major defects are fixed and retested. The first fixes should be authentication on every REST endpoint and closing the database to everything except the application, because they remove the largest part of the exposure.
+15 Critical defects are open. Re-evaluate after all Critical and Major defects are fixed and retested. The automated tests did not change this recommendation: no defect has been fixed. The first fixes should be authentication on every REST endpoint and closing the database to everything except the application, because they remove the largest part of the exposure.
 
 Note: ParaBank is a demonstration application and will not be modified. This report states the recommendation that would apply if it were a production banking application.
 
@@ -25,16 +25,32 @@ Note: ParaBank is a demonstration application and will not be modified. This rep
 - **Tested through the REST API:** reading customers, accounts and transactions, login, and the calls that change data (transfer, deposit, withdraw, bill pay, loan, create account, update customer, and the administrative call that clears the database).
 - **Tested in the database:** the structure and content of the tables, data integrity, the reconciliation of balances with transactions after normal operations, how credentials are stored, and who can connect.
 - **Not tested:** Admin Page settings (default values only, by design), the SOAP services, performance, and security testing beyond what was observed.
-- **Environment:** ParaBank (parasoft/parabank, master branch) run locally on Windows 11 with Java 21, default settings. Browser: Mozilla Firefox (153.0.1 at the start, 158.0.1 from October 23, 161.0 from November 30; 162.0 was installed on December 10, after the browser testing). API: Postman and curl. Database: HyperSQL 2.7.4, queried with its own Database Manager, read-only. Each test started from a restart to the same baseline data. All data used is made up.
-- **Testing period:** October 20 to December 14, 2026.
-- **Details:** `docs/test-plan.md`, `docs/environment-notes.md`, `docs/feature-inventory.md`, `docs/traceability-matrix.md`, `reports/sql-data-validation.md`.
+- **Automated:** 130 of the 136 test cases, with Playwright (section 3).
+- **Environment:** ParaBank (parasoft/parabank, master branch) run locally on Windows 11 with Java 21, default settings. Browser: Mozilla Firefox (153.0.1 at the start, 158.0.1 from October 23, 161.0 from November 30; 162.0 was installed on December 10, after the browser testing). API: Postman and curl. Database: HyperSQL 2.7.4, queried with its own Database Manager, read-only. Automated tests: Playwright 1.66.0 on Node.js 26.15.0, with Playwright's own Chromium, Firefox and WebKit builds. Each manual test started from a restart to the same baseline data. All data used is made up.
+- **Testing period:** October 20 to December 28, 2026.
+- **Details:** `docs/test-plan.md`, `docs/environment-notes.md`, `docs/feature-inventory.md`, `docs/traceability-matrix.md`, `reports/sql-data-validation.md`, `docs/automation-plan.md`, `playwright-tests/README.md`.
 
 ## 3. Results
 
 - **Test cases:** 136 executed: 77 passed, 59 failed, 0 not run (105 in the browser: 67 passed, 38 failed; 31 for the API: 10 passed, 21 failed).
 - **Database checks:** 9 executed: 5 passed, 4 failed.
 - **Defects:** 33 reported (PBQ-3 to PBQ-35): 15 Critical, 5 Major, 13 Minor. Every failed test case and database check is linked to a defect.
-- **Automation:** a Postman collection of 15 read-only checks (`api-tests/postman`). 12 pass and 3 fail on purpose, because the failing checks describe defects PBQ-26 and PBQ-27 and will turn green when those are fixed.
+- **Postman:** a collection of 15 read-only checks (`api-tests/postman`). 12 pass and 3 fail on purpose, because the failing checks describe defects PBQ-26 and PBQ-27 and will turn green when those are fixed.
+
+**Automated tests (Playwright)**
+
+| Suite | Test cases automated | Of manual cases | Expected to pass | Expected failures |
+|---|---|---|---|---|
+| Browser | 99 | 105 | 62 | 37 |
+| API | 31 | 31 | 10 | 21 |
+| **Total** | **130** | **136** | **72** | **58** |
+
+- Browser tests run in Chromium, Firefox and WebKit, and API tests run once, for 328 runs in all.
+- Last results: `npm test` 317 passed (December 28) and `npm run test:isolated` 11 passed (December 26).
+- An expected failure is a test marked because of a known defect. When it "passes", it failed as predicted, so the defect is still there. If it succeeds instead, Playwright reports a failure.
+- TC-F11-02 (PBQ-23) is an expected failure in Firefox only.
+- A repeat run of the browser tests, without the isolated ones (3 times in 3 browsers), gave 864 passed.
+- 31 of the 33 defects are named in automated test titles. PBQ-34 and PBQ-35 are database findings with no automated test.
 
 **Browser**
 
@@ -144,13 +160,15 @@ Severity follows the test plan (Critical: money handled wrongly, customer data o
 | All high-priority test cases executed | Met: all 136 cases and 9 database checks were executed |
 | At least 90% of planned cases executed | Met: 100% |
 | All defects found are logged and triaged | Met: 33 defects with severity and priority |
-| No Critical defect left unresolved without a recorded explanation | Not met: 15 Critical defects are open. They are explained (ParaBank is a third-party demonstration application and will not be modified) but not resolved |
+| No Critical defect left unresolved without a recorded explanation | Met: 15 Critical defects are open and unresolved. The recorded explanation is that ParaBank is a third-party demonstration application and will not be modified. This does not change the NO-GO recommendation |
 | Test summary report written | Met: this document |
 
 ## 7. Remaining risks and untested areas
 
 - No lockout after repeated failed logins was tested.
-- Only Firefox was used in the browser, so browser-specific behavior (for example the Back button) was not compared.
+- Manual testing used only Firefox. The automated browser tests also ran in Chromium and WebKit, which are Playwright's builds and not the installed browsers.
+- Overlapping logins may show one customer another customer's page (lead EO-22, not reproduced outside Playwright). If real, it would be a serious privacy problem.
+- Six test cases are not automated (TC-F03-06, TC-F09-02, TC-F09-03, TC-F09-06, TC-F10-06, TC-P01-01), and neither are the database checks.
 - Whether Contact Us messages are stored or sent was not verified.
 - The Loan Provider, Loan Processor and Threshold settings were left at their defaults, so their effect on loan decisions is unknown.
 - REST calls not tested: initializeDB, setParameter, the JMS start and stop calls, the position calls, other customers, and whether guessing customer, account or transaction numbers works.
@@ -160,6 +178,10 @@ Severity follows the test plan (Critical: money handled wrongly, customer data o
 
 ## 8. Observations that are not defects
 
+- **Overlapping logins (lead EO-22):** with 6 tests running at the same time, a second login sometimes showed another test customer's page (9 of 203 runs in Chromium and Firefox; 0 of 30 with one worker, too few to rule it out). Registration also failed at times under this load. The REST login did not show it. The tests run with one worker.
+- **Back after logout (lead EO-23):** Playwright's Chromium showed the error page but still the customer's name and the menu, with no accounts.
+- **PBQ-23 in other browsers:** Playwright's Firefox showed the saved accounts (3 of 3 runs) and WebKit showed the login panel. It has not been repeated by hand on Firefox 162.0.
+- **Scope of the decimals failure:** the 24 smoke test runs passed right after the isolated tests, without a restart. Observed once, and not checked on every page.
 - The new loan account's balance is added to the Accounts Overview total as a positive amount, so taking a loan raises the total (intended behavior unknown).
 - A zero down payment is approved, and the maximum loan amount is unclear.
 - Searches with no results in Find Transactions show an empty table with no message, while the Activity Period filter shows "No transactions found."
@@ -187,3 +209,5 @@ These are suggestions based on the observed behavior, not confirmed causes.
 8. Stop browsers from storing pages that show account data.
 9. Close the database to everything except the application, replace the default administrator login, store passwords only as salted hashes, and encrypt SSNs.
 10. Give every balance a matching transaction (including loans), and run the reconciliation query regularly.
+11. Reproduce the overlapping-login lead without Playwright, for example with parallel logins sent by curl, before deciding whether it is a defect.
+12. Run the automated tests after every change (a pipeline is planned). When a defect is fixed, its test reports "expected to fail, but passed"; remove the marker then.
