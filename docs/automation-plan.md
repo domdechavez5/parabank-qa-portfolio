@@ -1,8 +1,8 @@
 # ParaBank Playwright Automation Plan
 
-Last updated: December 29, 2026
+Last updated: January 2, 2027
 
-Status: all planned tests are automated
+Status: all planned tests are automated and run in GitHub Actions
 
 ## 1. Purpose and scope
 
@@ -27,6 +27,7 @@ This plan says which manual test cases are automated with Playwright, in what or
 8. **Browsers.** The three Playwright projects (chromium, firefox, webkit). Every result names its project. Playwright's Firefox is its own build, not the Firefox installed on this computer.
 9. **Tags.** `@smoke` for the critical paths, `@regression` for the rest, `@api` for API tests, `@isolated` for group X.
 10. **Order of work.** The waves below, in order. Each wave ends with a pull request.
+11. **Pipeline.** GitHub Actions (`.github/workflows/playwright.yml`) on Ubuntu, against one fixed ParaBank commit. Pushes to `main` and pull requests run the smoke and API tests (53 tests). A run started by hand does the full suite, then the isolated tests last. Browser tests use all three browsers. There is no scheduled run. The HTML reports are saved as an artifact for 30 days.
 
 ## 3. Browser tests
 
@@ -94,7 +95,7 @@ API tests do not need a browser, so they run in their own Playwright project, on
 
 1. How does an API test get its own customer? Answered: a fixture registers it through the browser, and the login call returns its ID. Whether the REST API can create a customer was not checked.
 2. Which data can be created through the API instead of the browser? API tests create accounts and withdrawals through the API. Browser tests still set up through the browser.
-3. Do all three browsers run the whole suite, or only the smoke tests in two of them? To be decided when the pipeline is built.
+3. Do all three browsers run the whole suite, or only the smoke tests in two of them? Answered: all three run the smoke tests on pushes and pull requests, and the whole suite in a run started by hand.
 4. What is behind the overlapping-login lead, and does it also depend on the browser? Until then, one worker.
 5. Does the more-than-two-decimals failure affect only the customer whose account got the amount? Observed once: the smoke tests (john and new customers) all passed right after the three isolated tests, without a restart. Not checked for every page or for the API.
 6. Should the SQL checks be automated too, and how? Playwright has no database client, so it would need an extra library or a separate script run after the tests. The strongest candidate is the reconciliation check (a balance change equals new credits minus new debits). To be decided after the Playwright waves.
@@ -108,3 +109,4 @@ API tests do not need a browser, so they run in their own Playwright project, on
 | December 20, 2026 | The Back-button case now runs in all three projects instead of firefox only. In an observation run, Playwright's firefox showed the saved Accounts Overview with the accounts (the known defect), chromium showed the error page but still the customer's name and the menu, and webkit showed the login panel. Only firefox is marked as an expected failure |
 | December 22, 2026 | The isolated tests got their own folder and command, and open question 5 has a first observation |
 | December 29, 2026 | All planned tests automated. Added a type check, linter and formatter. Open questions 1 and 2 answered |
+| January 2, 2027 | GitHub Actions pipeline added, and open question 3 answered. The first full run there gave 317 passed and 11 isolated passed |

@@ -6,7 +6,7 @@ Automated browser and API tests for ParaBank, a demo bank by Parasoft that runs 
 
 - 130 test cases automated: 99 browser and 31 API. Six manual browser cases are not automated.
 - 58 of them are expected failures for known defects (37 browser, 21 API).
-- Last full run (December 2026): `npm test` 317 passed, `npm run test:isolated` 11 passed.
+- Last full run (January 2, 2027, GitHub Actions): `npm test` 317 passed, `npm run test:isolated` 11 passed.
 
 A "passed" expected failure means the defect is **still there**. It does not mean the feature works.
 
@@ -36,6 +36,17 @@ npx playwright install
 | `npm run test:isolated` | Tests that break ParaBank or wipe its data. Restart ParaBank afterwards |
 | `npm run list` | Lists the tests without running them |
 | `npm run report` | Opens the HTML report of the last run |
+
+## GitHub Actions
+
+The workflow is [playwright.yml](../.github/workflows/playwright.yml). It runs on Ubuntu, downloads the ParaBank commit that was tested, starts it, and runs the tests against it.
+
+| When | What runs |
+|---|---|
+| Push to `main`, or a pull request | Smoke and API tests (53) |
+| Started by hand (Actions tab, Run workflow) | The full suite, then the isolated tests |
+
+The HTML reports are saved with each run as the `playwright-reports` artifact for 30 days. ParaBank's build file lists Parasoft's own plugin server, which refused GitHub's downloads (429, too many requests), so the workflow sends those downloads to Maven Central.
 
 ## Code checks
 
