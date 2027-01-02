@@ -1,0 +1,92 @@
+name: Playwright tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Get this repository
+        uses: actions/checkout@v7
+
+      - name: Get ParaBank (the commit that was tested)
+        uses: actions/checkout@v7
+        with:
+          repository: parasoft/parabank
+          ref: 187c1c93c7b7fd2ce31f73de93d55abd63c529a1
+          path: parabank
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: parabank/pom.xml
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.0'
+          cache: npm
+          cache-dependency-path: playwright-tests/package-lock.json
+
+      - name: Start ParaBank
+        working-directory: parabank
+        run: nohup mvn -B -DskipTests clean package cargo:run > ../parabank.log 2>&1 &
+
+      - name: Install test packages and browsers
+        working-directory: playwright-tests
+        run: |
+          npm ci
+          npx playwright install --with-deps
+
+      - name: Wait for ParaBank
+        run: |
+          for i in $(seq 1 120); do
+            if curl -sf -o /dev/null http://localhost:8080/parabank/index.htm; then
+              echo "ParaBank is up"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "ParaBank did not start"
+          tail -n 100 parabank.log
+          exit 1
+
+      - name: Run smoke and API tests
+        if: github.event_name != 'workflow_dispatch'
+        working-directory: playwright-tests
+        run: npx playwright test --grep "@smoke|@api"
+
+      - name: Run the full suite
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: playwright-tests
+        run: npm test
+
+      # Last, because these tests break pages and clear the database
+      - name: Run the isolated tests
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+        working-directory: playwright-tests
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-isolated
+        run: npm run test:isolated
+
+      - name: Save the test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-reports
+          path: |
+            playwright-tests/playwright-report/
+            playwright-tests/playwright-report-isolated/
+          retention-days: 30
