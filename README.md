@@ -1,5 +1,7 @@
 # ParaBank QA Portfolio
 
+[![Playwright tests](https://github.com/domdechavez5/parabank-qa-portfolio/actions/workflows/playwright.yml/badge.svg)](https://github.com/domdechavez5/parabank-qa-portfolio/actions/workflows/playwright.yml)
+
 End-to-end testing of **ParaBank**, a demo online banking application from Parasoft, through the browser, its REST API and its database: test plan, 136 test cases and 9 database checks with evidence, 33 defect reports, a traceability matrix, a test summary report with a go/no-go recommendation, a root cause case study, user acceptance scenarios, a Postman collection with automatic checks, and automated browser and API tests with Playwright.
 
 Author: Dom, Computer Engineering graduate (class of 2026), looking for QA and software testing roles.
@@ -54,6 +56,8 @@ npm run test:isolated
 
 Restart ParaBank after the isolated tests.
 
+**In GitHub Actions** ([workflow](.github/workflows/playwright.yml)): every push to `main` and every pull request runs the smoke and API tests. The full suite and the isolated tests run when started by hand. The first full run on GitHub (January 2, 2027) gave 317 passed and 11 passed, the same counts as on my computer.
+
 ## What's in this repository
 
 | What | Where |
@@ -102,6 +106,8 @@ I used Claude (an AI assistant) to draft documents and test cases, to write the 
 
 **In the Playwright phase** Claude wrote most of the code. I ran and verified it, answered questions about it in my own words to check that I understood it, and wrote the login page object (`LoginPage`) myself.
 
+Claude also wrote the GitHub Actions workflow. Its first run failed before any test, because Parasoft's download server refused the requests. Claude found the cause in the log and changed the workflow to use Maven Central, and I ran it again to confirm that it passed.
+
 Every test case in the CSV files was run by me against the application, and the screenshots and outputs are mine.
 
 ## Running ParaBank yourself
@@ -126,8 +132,7 @@ It returns the account without any login (PBQ-26). The same API also documents i
 
 ## Status and next steps
 
-- **Done:** manual testing in the browser, REST API testing with Postman and curl, database checks with SQL, and automated browser and API tests with Playwright.
-- **Planned, not done yet:** running the automated tests in GitHub Actions.
+- **Done:** manual testing in the browser, REST API testing with Postman and curl, database checks with SQL, automated browser and API tests with Playwright, and a GitHub Actions pipeline that runs them.
 
 ## Limits
 

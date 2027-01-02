@@ -1,6 +1,6 @@
 # ParaBank Test Summary Report
 
-Date: December 30, 2026
+Date: January 2, 2027
 Phases: manual testing in the browser (functional, integration and exploratory), testing of the REST API (Postman and curl), checks of the application's database (SQL), and automated browser and API tests (Playwright)
 
 ## 1. Recommendation
@@ -47,6 +47,7 @@ Note: ParaBank is a demonstration application and will not be modified. This rep
 
 - Browser tests run in Chromium, Firefox and WebKit, and API tests run once, for 328 runs in all.
 - Last results: `npm test` 317 passed (December 28) and `npm run test:isolated` 11 passed (December 26).
+- The tests also run in GitHub Actions on Linux. The first full run there (January 2, 2027) gave 317 passed and 11 passed.
 - An expected failure is a test marked because of a known defect. When it "passes", it failed as predicted, so the defect is still there. If it succeeds instead, Playwright reports a failure.
 - TC-F11-02 (PBQ-23) is an expected failure in Firefox only.
 - A repeat run of the browser tests, without the isolated ones (3 times in 3 browsers), gave 864 passed.
@@ -210,4 +211,4 @@ These are suggestions based on the observed behavior, not confirmed causes.
 9. Close the database to everything except the application, replace the default administrator login, store passwords only as salted hashes, and encrypt SSNs.
 10. Give every balance a matching transaction (including loans), and run the reconciliation query regularly.
 11. Reproduce the overlapping-login lead without Playwright, for example with parallel logins sent by curl, before deciding whether it is a defect.
-12. Run the automated tests after every change (a pipeline is planned). When a defect is fixed, its test reports "expected to fail, but passed"; remove the marker then.
+12. Keep the automated tests running after every change (GitHub Actions runs the smoke and API tests on each push and pull request; the full suite is started by hand). When a defect is fixed, its test reports "expected to fail, but passed"; remove the marker then.
