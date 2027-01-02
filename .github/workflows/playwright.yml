@@ -40,9 +40,26 @@ jobs:
           cache: npm
           cache-dependency-path: playwright-tests/package-lock.json
 
+      # ParaBank's pom.xml lists Parasoft's own plugin server, which refused GitHub's
+      # downloads with "429 Too Many Requests". This sends those downloads to Maven Central.
+      # ParaBank itself is not changed.
+      - name: Point Maven at Maven Central
+        run: |
+          cat > maven-settings.xml <<'XML'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>central-instead-of-parasoft</id>
+                <mirrorOf>Parasoft</mirrorOf>
+                <url>https://repo.maven.apache.org/maven2</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+
       - name: Start ParaBank
         working-directory: parabank
-        run: nohup mvn -B -DskipTests clean package cargo:run > ../parabank.log 2>&1 &
+        run: nohup mvn -B -s ../maven-settings.xml -DskipTests clean package cargo:run > ../parabank.log 2>&1 &
 
       - name: Install test packages and browsers
         working-directory: playwright-tests
